@@ -1,6 +1,7 @@
 // MakerHex Arduino kütüphanesi · MIT lisansı
 #include "MakerHex.h"
 #include "MakerHexCerts.h"
+#include "MakerHexUtil.h"
 
 #include <math.h>
 #include <stdarg.h>
@@ -11,30 +12,18 @@
 static const char* MH_DEFAULT_HOST = "mqtt.makerhex.com";
 static const unsigned long MH_WIFI_RETRY_MS = 10000;   // WiFi yeniden deneme
 static const unsigned long MH_MQTT_RETRY_MS = 5000;    // MakerHex yeniden deneme
+static const unsigned long MH_AUTH_RETRY_MS = 60000;   // Şifre reddedilince daha seyrek dene
+static const uint8_t MH_AUTH_FAIL_LIMIT = 10;
+static const unsigned long MH_WIFI_SETUP_AFTER_MS = 60000;  // Hiç bağlanamazsa kurulum sayfasını aç
+static const unsigned long MH_PORTAL_RETRY_MS = 300000;     // Kayıtlı bilgi varken sayfa 5 dk açık kalır
 static const time_t MH_VALID_TIME = 1700000000;        // Saat alındı mı? (Kasım 2023 sonrası)
 // Sunucu cihaz başına kısa süreli 5 mesajlık esneklik tanır; güvenli tarafta kalmak için 3 kullanıyoruz.
 static const uint8_t MH_MAX_TOKENS = 3;
 
-static void mhCopy(char* dst, size_t size, const char* src) {
-  if (!dst || size == 0) return;
-  if (!src) { dst[0] = '\0'; return; }
-  strncpy(dst, src, size - 1);
-  dst[size - 1] = '\0';
-}
-
-static bool mhEqualsIgnoreCase(const char* a, const char* b) {
-  while (*a && *b) {
-    char ca = *a, cb = *b;
-    if (ca >= 'A' && ca <= 'Z') ca = ca - 'A' + 'a';
-    if (cb >= 'A' && cb <= 'Z') cb = cb - 'A' + 'a';
-    if (ca != cb) return false;
-    a++; b++;
-  }
-  return *a == '\0' && *b == '\0';
-}
+MakerHex* MakerHex::_instance = nullptr;
 
 MakerHex::MakerHex()
-#if defined(ESP8266)
+#if MAKERHEX_BEARSSL
   : _certs(MAKERHEX_ROOT_CA), _tls(), _mqtt(_tls)
 #else
   : _tls(), _mqtt(_tls)
@@ -42,43 +31,64 @@ MakerHex::MakerHex()
 {
   memset(_slots, 0, sizeof(_slots));
   memset(_inputs, 0, sizeof(_inputs));
+  memset(_descs, 0, sizeof(_descs));
+  memset(&_cfg, 0, sizeof(_cfg));
   for (int i = 0; i < MAKERHEX_MAX_INPUTS; i++) _inputs[i].pin = -1;
-  _ssid[0] = _wifiPass[0] = _user[0] = _mqttPass[0] = _prefix[0] = '\0';
-  _dataTopic[0] = _setPrefix[0] = _clientId[0] = _json[0] = '\0';
-  _host = MH_DEFAULT_HOST;
-  _port = 8883;
+  _dataTopic[0] = _metaTopic[0] = _setPrefix[0] = _clientId[0] = _json[0] = _example[0] = '\0';
+  _line[0] = '\0';
+  _lineLen = 0;
+  _lineOverflow = false;
+  mhCopy(_cfg.host, sizeof(_cfg.host), MH_DEFAULT_HOST);
+  _cfg.port = 8883;
   _intervalMs = 30000UL;
+  _intervalByUser = false;
   _dbg = &Serial;
+  _setupPort = &Serial;
   _logSends = true;
   _safeHandler = nullptr;
-  _begun = false;
-  _wifiWasUp = false;
-  _ntpStarted = false;
-  _timeOk = false;
-  _linkUp = false;
-  _sendRequested = false;
+  _begun = _auto = false;
+  _wifiWasUp = _wifiEverUp = false;
+  _ntpStarted = _timeOk = _linkUp = false;
+  _sendRequested = _metaSent = false;
   _tokens = MH_MAX_TOKENS;
-  _lastWifiTry = 0;
-  _lastMqttTry = 0;
-  _lastTimeLog = 0;
-  _lastSend = 0;
-  _lastRefill = 0;
+  _authFails = 0;
+  _resetPin = -1;
+  _resetPinSet = false;
+  _resetPressedAt = _lastResetCheck = 0;
+  _wifiStartedAt = _lastWifiTry = _lastMqttTry = 0;
+  _mqttRetryMs = MH_MQTT_RETRY_MS;
+  _lastClaimTry = 0;
+  _claimRetryMs = 0;
+  _lastTimeLog = _lastSend = _lastRefill = 0;
+  _restartAt = 0;
+  _state = "";
+  _portalActive = false;
+  _portalStartedAt = _portalTimeoutMs = 0;
+  _web = _dns = nullptr;
+  _apName[0] = '\0';
+  _networkCount = 0;
+  _instance = this;
 }
 
 // ---------------------------------------------------------------- ayarlar
 
+void MakerHex::setExample(const char* exampleId) { mhCopy(_example, sizeof(_example), exampleId); }
+
 void MakerHex::setInterval(uint16_t seconds) {
   if (seconds < 1) seconds = 1;
   _intervalMs = (unsigned long)seconds * 1000UL;
+  _intervalByUser = true;
 }
 
 void MakerHex::setDebug(Print* output) { _dbg = output; }
 void MakerHex::setLogSends(bool enabled) { _logSends = enabled; }
+void MakerHex::setSetupPort(Stream* port) { _setupPort = port; }
+void MakerHex::setResetButton(int pin) { _resetPin = pin; _resetPinSet = true; }
 
 void MakerHex::setServer(const char* host, uint16_t port) {
-  _host = host ? host : MH_DEFAULT_HOST;
-  _port = port;
-  if (_begun) _mqtt.setServer(_host, _port);
+  mhCopy(_cfg.host, sizeof(_cfg.host), host ? host : MH_DEFAULT_HOST);
+  _cfg.port = port;
+  if (_begun) _mqtt.setServer(_cfg.host, _cfg.port);
 }
 
 void MakerHex::log(const char* fmt, ...) {
@@ -92,57 +102,112 @@ void MakerHex::log(const char* fmt, ...) {
   _dbg->println(buf);
 }
 
+const char* MakerHex::boardName() {
+#if defined(CONFIG_IDF_TARGET_ESP32C3)
+  return "esp32c3";
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
+  return "esp32s3";
+#elif defined(ESP32)
+  return "esp32";
+#elif defined(ESP8266)
+  return "esp8266";
+#elif defined(PICO_RP2350)
+  return "rp2350";
+#else
+  return "rp2040";
+#endif
+}
+
 // ---------------------------------------------------------------- başlangıç
 
-void MakerHex::begin(const char* wifiSsid, const char* wifiPassword,
-                     const char* mqttUser, const char* mqttPassword,
-                     const char* topicPrefix) {
-  mhCopy(_ssid, sizeof(_ssid), wifiSsid);
-  mhCopy(_wifiPass, sizeof(_wifiPass), wifiPassword);
-  mhCopy(_user, sizeof(_user), mqttUser);
-  mhCopy(_mqttPass, sizeof(_mqttPass), mqttPassword);
-  mhCopy(_prefix, sizeof(_prefix), topicPrefix);
-
-  // Sondaki "/" işaretlerini sil: "kiraci/sera1/" -> "kiraci/sera1"
-  size_t n = strlen(_prefix);
-  while (n > 0 && _prefix[n - 1] == '/') _prefix[--n] = '\0';
-
-  log("Surum %s", MAKERHEX_VERSION);
-  if (n == 0 || strchr(_prefix, '#') || strchr(_prefix, '+')) {
-    log("HATA: Topic oneki gecersiz. Paneldeki 'Topic oneki' degerini aynen yaz.");
-  }
-  if (_user[0] == '\0' || _mqttPass[0] == '\0') {
-    log("HATA: MQTT kullanici adi veya sifresi bos. Paneldeki cihaz bilgilerini yaz.");
-  }
-
-  snprintf(_dataTopic, sizeof(_dataTopic), "%s/data", _prefix);
-  snprintf(_setPrefix, sizeof(_setPrefix), "%s/set/", _prefix);
-
-#if defined(ESP8266)
+void MakerHex::commonBegin() {
+  log("Surum %s (%s)", MAKERHEX_VERSION, boardName());
+#if MAKERHEX_BEARSSL
   _tls.setTrustAnchors(&_certs);
 #else
   _tls.setCACert(MAKERHEX_ROOT_CA);
 #endif
-
-  _mqtt.setServer(_host, _port);
-  _mqtt.setCallback([this](char* topic, uint8_t* payload, unsigned int length) {
-    handleMessage(topic, payload, length);
-  });
+  _mqtt.setCallback(mqttCallback);
   _mqtt.setBufferSize(MAKERHEX_BUFFER_SIZE + 128);
   _mqtt.setKeepAlive(30);
   _mqtt.setSocketTimeout(10);
 
+  if (!_resetPinSet) {
+#if defined(CONFIG_IDF_TARGET_ESP32C3)
+    _resetPin = 9;
+#elif defined(ESP32) || defined(ESP8266)
+    _resetPin = 0;
+#else
+    _resetPin = -2;   // Pico: BOOTSEL tuşu
+#endif
+  }
+  if (_resetPin >= 0) pinMode((uint8_t)_resetPin, INPUT_PULLUP);
+
+#if defined(ESP32) || defined(ESP8266)
   WiFi.persistent(false);   // Her açılışta flash belleğe yazmasın
+#endif
   WiFi.mode(WIFI_STA);
   _begun = true;
+}
+
+// Bilgiler (_cfg) hazır olunca konu adlarını ve sunucuyu ayarlar.
+void MakerHex::applyConfig() {
+  size_t n = strlen(_cfg.prefix);
+  while (n > 0 && _cfg.prefix[n - 1] == '/') _cfg.prefix[--n] = '\0';   // "kiraci/sera1/" -> "kiraci/sera1"
+  snprintf(_dataTopic, sizeof(_dataTopic), "%s/data", _cfg.prefix);
+  snprintf(_metaTopic, sizeof(_metaTopic), "%s/meta", _cfg.prefix);
+  snprintf(_setPrefix, sizeof(_setPrefix), "%s/set/", _cfg.prefix);
+  if (_cfg.host[0] == '\0') mhCopy(_cfg.host, sizeof(_cfg.host), MH_DEFAULT_HOST);
+  if (_cfg.port == 0) _cfg.port = 8883;
+  _mqtt.setServer(_cfg.host, _cfg.port);
+  if (!_intervalByUser && _cfg.interval > 0) _intervalMs = (unsigned long)_cfg.interval * 1000UL;
+}
+
+void MakerHex::begin() {
+  _auto = true;
+  commonBegin();
+  if (loadConfig()) {
+    log("Kayitli bilgiler bulundu (WiFi: %s).", _cfg.ssid);
+  } else {
+    log("Kayitli bilgi yok: kurulum bekleniyor.");
+  }
+  if (_cfg.user[0]) applyConfig();
+  if (_cfg.ssid[0] == '\0') {
+    startPortal(0);   // Süresiz kurulum
+    return;
+  }
+  startWifi();
+}
+
+void MakerHex::begin(const char* wifiSsid, const char* wifiPassword,
+                     const char* mqttUser, const char* mqttPassword,
+                     const char* topicPrefix) {
+  _auto = false;
+  mhCopy(_cfg.ssid, sizeof(_cfg.ssid), wifiSsid);
+  mhCopy(_cfg.wifiPass, sizeof(_cfg.wifiPass), wifiPassword);
+  mhCopy(_cfg.user, sizeof(_cfg.user), mqttUser);
+  mhCopy(_cfg.mqttPass, sizeof(_cfg.mqttPass), mqttPassword);
+  mhCopy(_cfg.prefix, sizeof(_cfg.prefix), topicPrefix);
+  commonBegin();
+  applyConfig();
+
+  if (_cfg.prefix[0] == '\0' || strchr(_cfg.prefix, '#') || strchr(_cfg.prefix, '+')) {
+    log("HATA: Topic oneki gecersiz. Paneldeki 'Topic oneki' degerini aynen yaz.");
+  }
+  if (_cfg.user[0] == '\0' || _cfg.mqttPass[0] == '\0') {
+    log("HATA: MQTT kullanici adi veya sifresi bos. Paneldeki cihaz bilgilerini yaz.");
+  }
   startWifi();
 }
 
 void MakerHex::startWifi() {
-  _lastWifiTry = millis();
-  log("WiFi baglaniyor: %s", _ssid);
+  unsigned long now = millis();
+  _lastWifiTry = now;
+  if (_wifiStartedAt == 0) _wifiStartedAt = now ? now : 1;
+  log("WiFi baglaniyor: %s", _cfg.ssid);
+  setState("wifi");
   WiFi.disconnect();
-  WiFi.begin(_ssid, _wifiPass);
+  WiFi.begin(_cfg.ssid, _cfg.wifiPass);
 }
 
 // ---------------------------------------------------------------- ana döngü
@@ -155,6 +220,10 @@ void MakerHex::loop() {
   if (!_begun) return;
   unsigned long now = millis();
 
+  pollSetupPort();                       // Tarayıcıdan gelen kurulum komutları
+  if (_restartAt && (long)(now - _restartAt) >= 0) { doRestart(); return; }
+  if (_auto) checkResetButton(now);
+
   // 1) Güvenlik önce: bağlantı koptuğu an çıkışları kapat (yeniden bağlanmayı beklemeden).
   bool wifiUp = WiFi.status() == WL_CONNECTED;
   bool linkUp = wifiUp && _mqtt.connected();
@@ -163,6 +232,8 @@ void MakerHex::loop() {
     log(wifiUp ? "MakerHex baglantisi koptu." : "WiFi baglantisi koptu.");
     applySafeState();
   }
+
+  if (_portalActive) { portalLoop(now); return; }
 
   // Esneklik payını paket aralığında bir artır.
   if (now - _lastRefill >= _intervalMs) {
@@ -173,15 +244,27 @@ void MakerHex::loop() {
   // 2) WiFi
   if (!wifiUp) {
     _wifiWasUp = false;
+    if (_auto && !_wifiEverUp && now - _wifiStartedAt >= MH_WIFI_SETUP_AFTER_MS) {
+      int st = WiFi.status();
+      emitFail(st == 1 ? "wifi_notfound" : "wifi_auth");   // 1: WL_NO_SSID_AVAIL
+      log("WiFi'ye baglanilamadi. Ag adi ve sifreyi kontrol et; kurulum agi 5 dakika acik.");
+      startPortal(MH_PORTAL_RETRY_MS);
+      return;
+    }
     if (now - _lastWifiTry >= MH_WIFI_RETRY_MS) startWifi();
     return;
   }
   if (!_wifiWasUp) {
     _wifiWasUp = true;
+    _wifiEverUp = true;
     IPAddress ip = WiFi.localIP();
     log("WiFi baglandi. IP: %u.%u.%u.%u", ip[0], ip[1], ip[2], ip[3]);
     if (!_ntpStarted) {
+#if defined(ARDUINO_ARCH_RP2040)
+      NTP.begin("pool.ntp.org", "time.google.com");
+#else
       configTime(0, 0, "pool.ntp.org", "time.google.com");
+#endif
       _ntpStarted = true;
     }
   }
@@ -192,6 +275,7 @@ void MakerHex::loop() {
       _timeOk = true;
       log("Saat internetten alindi.");
     } else {
+      setState("time");
       if (now - _lastTimeLog >= 5000) {
         _lastTimeLog = now;
         log("Saat bekleniyor (NTP)...");
@@ -200,10 +284,24 @@ void MakerHex::loop() {
     }
   }
 
-  // 4) MakerHex (MQTT)
+  // 4) Eşleştirme: kart henüz MakerHex'e tanıtılmadıysa koddan bilgileri al.
+  if (_auto && _cfg.user[0] == '\0') {
+    if (_cfg.code[0] == '\0') {
+      log("Eslestirme kodu yok: kurulum agi aciliyor.");
+      startPortal(0);
+      return;
+    }
+    if (_lastClaimTry == 0 || now - _lastClaimTry >= _claimRetryMs) {
+      _lastClaimTry = now ? now : 1;
+      claimDevice();
+    }
+    return;
+  }
+
+  // 5) MakerHex (MQTT)
   if (!_mqtt.connected()) {
-    if (_lastMqttTry == 0 || now - _lastMqttTry >= MH_MQTT_RETRY_MS) {
-      _lastMqttTry = now;
+    if (_lastMqttTry == 0 || now - _lastMqttTry >= _mqttRetryMs) {
+      _lastMqttTry = now ? now : 1;
       connectMqtt();
     }
     if (!_mqtt.connected()) return;
@@ -212,8 +310,12 @@ void MakerHex::loop() {
   _mqtt.loop();
   if (!_mqtt.connected()) return;   // loop() sırasında kopmuş olabilir; bir sonraki turda güvenli duruma geçer
 
-  // 5) Gönderim: komut sonrası hemen (esneklik payıyla) veya paket aralığında.
+  // 6) Gönderim: komut sonrası hemen (esneklik payıyla) veya paket aralığında.
   now = millis();
+  if (!_metaSent && _tokens > 1) {   // bağlandıktan sonra yeni tanıtım eklendiyse
+    if (publishMeta()) _tokens--;
+    else _metaSent = true;           // gönderilemediyse her turda denemesin
+  }
   if (_sendRequested && _tokens > 0) {
     int r = publishData();
     if (r != 0) {            // gönderildi ya da hata (hatada her turda tekrar denemesin)
@@ -228,26 +330,51 @@ void MakerHex::loop() {
 }
 
 void MakerHex::connectMqtt() {
-  uint8_t mac[6];
-  WiFi.macAddress(mac);
-  snprintf(_clientId, sizeof(_clientId), "%s-%02X%02X%02X%02X%02X%02X",
-           _user, mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+  if (_cfg.clientId[0]) {
+    mhCopy(_clientId, sizeof(_clientId), _cfg.clientId);
+  } else {
+    uint8_t mac[6];
+    WiFi.macAddress(mac);
+    snprintf(_clientId, sizeof(_clientId), "%s-%02X%02X%02X%02X%02X%02X",
+             _cfg.user, mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+  }
 
-#if defined(ESP8266)
+#if MAKERHEX_BEARSSL
   _tls.setX509Time(time(nullptr));
 #endif
 
-  log("MakerHex'e baglaniyor (%s:%u)...", _host, _port);
-  if (_mqtt.connect(_clientId, _user, _mqttPass)) {
+  setState("mqtt");
+  log("MakerHex'e baglaniyor (%s:%u)...", _cfg.host, _cfg.port);
+  if (_mqtt.connect(_clientId, _cfg.user, _cfg.mqttPass)) {
     _linkUp = true;
+    _authFails = 0;
+    _mqttRetryMs = MH_MQTT_RETRY_MS;
     log("MakerHex'e baglandi.");
+    setState("online");
     subscribeAll();
+    publishMeta();
     _sendRequested = true;   // Bağlanınca tüm değerleri ve durumları hemen bildir
   } else {
+    int st = _mqtt.state();
     char hint[120];
-    explainMqttState(_mqtt.state(), hint, sizeof(hint));
-    log("Baglanamadi (kod %d): %s. 5 sn sonra tekrar.", _mqtt.state(), hint);
+    explainMqttState(st, hint, sizeof(hint));
+    if (st == 4 || st == 5) {
+      if (_authFails < 255) _authFails++;
+      if (_authFails == MH_AUTH_FAIL_LIMIT) {
+        emitFail("mqtt_auth");
+        _mqttRetryMs = MH_AUTH_RETRY_MS;
+        log("Cihaz panelde silinmis ya da sifresi degismis olabilir. Yeniden eslestirmek icin");
+        log("BOOT tusuna 5 sn bas ya da makerhex.com'da 'Kartimi eslestir'i kullan.");
+      }
+    } else {
+      _authFails = 0;
+    }
+    log("Baglanamadi (kod %d): %s. %lu sn sonra tekrar.", st, hint, _mqttRetryMs / 1000UL);
   }
+}
+
+void MakerHex::mqttCallback(char* topic, uint8_t* payload, unsigned int length) {
+  if (_instance) _instance->handleMessage(topic, payload, length);
 }
 
 void MakerHex::explainMqttState(int state, char* out, size_t size) {
@@ -263,6 +390,107 @@ void MakerHex::explainMqttState(int state, char* out, size_t size) {
     default: msg = "bilinmeyen hata"; break;
   }
   mhCopy(out, size, msg);
+}
+
+// ---------------------------------------------------------------- panele tanıtma
+
+MakerHex::Desc* MakerHex::describe(const char* key, const char* label, uint8_t type, bool writable) {
+  if (!key || key[0] == '\0' || strlen(key) >= MAKERHEX_KEY_LEN) return nullptr;
+  Desc* freeDesc = nullptr;
+  for (int i = 0; i < MAKERHEX_MAX_DESC; i++) {
+    if (_descs[i].used && strcmp(_descs[i].key, key) == 0) { freeDesc = &_descs[i]; break; }
+    if (!_descs[i].used && !freeDesc) freeDesc = &_descs[i];
+  }
+  if (!freeDesc) {
+    log("Uyari: En fazla %d degisken tanitilabilir ('%s' tanitilmadi, yine gonderilir).", MAKERHEX_MAX_DESC, key);
+    return nullptr;
+  }
+  if (!freeDesc->used) {
+    memset(freeDesc, 0, sizeof(*freeDesc));
+    mhCopy(freeDesc->key, sizeof(freeDesc->key), key);
+    freeDesc->minValue = NAN;
+    freeDesc->maxValue = NAN;
+    freeDesc->decimals = 255;
+    freeDesc->used = true;
+  }
+  if (label) mhCopyUtf8(freeDesc->label, sizeof(freeDesc->label), label);
+  freeDesc->type = type;
+  freeDesc->writable = writable;
+  _metaSent = false;
+  return freeDesc;
+}
+
+void MakerHex::sensor(const char* key, const char* label, const char* unit,
+                      uint8_t decimals, float minValue, float maxValue) {
+  Desc* d = describe(key, label, DT_NUM, false);
+  if (!d) return;
+  if (unit) mhCopyUtf8(d->unit, sizeof(d->unit), unit);
+  d->decimals = decimals;
+  d->minValue = minValue;
+  d->maxValue = maxValue;
+}
+
+void MakerHex::status(const char* key, const char* label, const char* onText, const char* offText) {
+  Desc* d = describe(key, label, DT_BOOL, false);
+  if (!d) return;
+  if (onText) mhCopyUtf8(d->onText, sizeof(d->onText), onText);
+  if (offText) mhCopyUtf8(d->offText, sizeof(d->offText), offText);
+}
+
+void MakerHex::info(const char* key, const char* label) { describe(key, label, DT_TEXT, false); }
+
+size_t MakerHex::buildMeta(char* out, size_t size) {
+  char esc[96];
+  int w = snprintf(out, size, "{\"v\":1,\"fw\":\"makerhex-arduino/%s\",\"board\":\"%s\"", MAKERHEX_VERSION, boardName());
+  if (w < 0 || (size_t)w >= size) return 0;
+  size_t pos = (size_t)w;
+  if (_example[0]) {
+    mhJsonEscape(esc, sizeof(esc), _example);
+    w = snprintf(out + pos, size - pos, ",\"example\":\"%s\"", esc);
+    if (w < 0 || (size_t)w >= size - pos) return 0;
+    pos += (size_t)w;
+  }
+  w = snprintf(out + pos, size - pos, ",\"rssi\":%d,\"keys\":[", (int)WiFi.RSSI());
+  if (w < 0 || (size_t)w >= size - pos) return 0;
+  pos += (size_t)w;
+
+  int count = 0, skipped = 0;
+  for (int i = 0; i < MAKERHEX_MAX_DESC; i++) {
+    const Desc& d = _descs[i];
+    if (!d.used) continue;
+    char item[260];
+    size_t ip = 0;
+    static const char* types[] = {"num", "bool", "text"};
+    ip += snprintf(item + ip, sizeof(item) - ip, "%s{\"k\":\"%s\",\"t\":\"%s\"", count ? "," : "", d.key, types[d.type % 3]);
+    if (d.label[0]) { mhJsonEscape(esc, sizeof(esc), d.label); ip += snprintf(item + ip, sizeof(item) - ip, ",\"l\":\"%s\"", esc); }
+    if (d.unit[0])  { mhJsonEscape(esc, sizeof(esc), d.unit);  ip += snprintf(item + ip, sizeof(item) - ip, ",\"u\":\"%s\"", esc); }
+    if (d.writable) ip += snprintf(item + ip, sizeof(item) - ip, ",\"w\":1");
+    if (d.decimals != 255) ip += snprintf(item + ip, sizeof(item) - ip, ",\"d\":%u", d.decimals);
+    if (!isnan(d.minValue)) { char n[24]; mhFormatNumber(n, sizeof(n), d.minValue); ip += snprintf(item + ip, sizeof(item) - ip, ",\"min\":%s", n); }
+    if (!isnan(d.maxValue)) { char n[24]; mhFormatNumber(n, sizeof(n), d.maxValue); ip += snprintf(item + ip, sizeof(item) - ip, ",\"max\":%s", n); }
+    if (d.onText[0])  { mhJsonEscape(esc, sizeof(esc), d.onText);  ip += snprintf(item + ip, sizeof(item) - ip, ",\"on\":\"%s\"", esc); }
+    if (d.offText[0]) { mhJsonEscape(esc, sizeof(esc), d.offText); ip += snprintf(item + ip, sizeof(item) - ip, ",\"off\":\"%s\"", esc); }
+    if (ip + 2 >= sizeof(item)) { skipped++; continue; }
+    item[ip++] = '}';
+    item[ip] = '\0';
+    if (pos + ip + 3 >= size) { skipped++; continue; }   // "]}" için yer bırak
+    memcpy(out + pos, item, ip + 1);
+    pos += ip;
+    count++;
+  }
+  if (skipped) log("Uyari: %d degisken tanitim mesajina sigmadi.", skipped);
+  out[pos++] = ']';
+  out[pos++] = '}';
+  out[pos] = '\0';
+  return pos;
+}
+
+bool MakerHex::publishMeta() {
+  size_t len = buildMeta(_json, sizeof(_json));
+  if (len == 0) return false;
+  bool ok = _mqtt.publish(_metaTopic, _json);
+  if (ok) _metaSent = true;
+  return ok;
 }
 
 // ---------------------------------------------------------------- veri
@@ -458,7 +686,8 @@ int MakerHex::findInput(const char* key, bool create) {
   return freeIdx;
 }
 
-bool MakerHex::output(const char* key, uint8_t pin, MakerHexRelay mode, const char* statusKey) {
+bool MakerHex::output(const char* key, uint8_t pin, MakerHexRelay mode, const char* statusKey,
+                      const char* label) {
   int i = findInput(key, true);
   if (i < 0) return false;
   Input& in = _inputs[i];
@@ -467,7 +696,38 @@ bool MakerHex::output(const char* key, uint8_t pin, MakerHexRelay mode, const ch
   mhCopy(in.statusKey, sizeof(in.statusKey), statusKey);
   pinMode(pin, OUTPUT);
   writeOutput(in, false);   // Açılışta kapalı
+  describe(key, label, DT_BOOL, true);
+  if (in.statusKey[0]) {
+    char l[MAKERHEX_LABEL_LEN + 8];
+    snprintf(l, sizeof(l), "%s durumu", label ? label : key);
+    Desc* d = describe(in.statusKey, l, DT_BOOL, false);
+    if (d) { mhCopyUtf8(d->onText, sizeof(d->onText), "Açık"); mhCopyUtf8(d->offText, sizeof(d->offText), "Kapalı"); }
+  }
   if (_linkUp) subscribeInput(in);
+  return true;
+}
+
+bool MakerHex::slider(const char* key, const char* label, float minValue, float maxValue,
+                      MakerHexCommandHandler handler, const char* unit) {
+  if (!onCommand(key, handler)) return false;
+  Desc* d = describe(key, label, DT_NUM, true);
+  if (d) {
+    d->minValue = minValue;
+    d->maxValue = maxValue;
+    if (unit) mhCopyUtf8(d->unit, sizeof(d->unit), unit);
+  }
+  return true;
+}
+
+bool MakerHex::textInput(const char* key, const char* label, MakerHexCommandHandler handler) {
+  if (!onCommand(key, handler)) return false;
+  describe(key, label, DT_TEXT, true);
+  return true;
+}
+
+bool MakerHex::button(const char* key, const char* label, MakerHexCommandHandler handler) {
+  if (!onCommand(key, handler)) return false;
+  describe(key, label, DT_BOOL, true);
   return true;
 }
 

@@ -1,47 +1,54 @@
 // MakerHex — 04: Toprak nemi ve sulama pompası
-// Bağlantı: Kapasitif toprak nem sensörü AOUT → GPIO 34 (ESP32) / A0 (ESP8266), VCC → 3V3, GND → GND
-//           Pompa rölesi IN → GPIO 26 (pompa kendi adaptöründen beslenir, GND ortak)
+// Bağlantı: Kapasitif toprak nem sensörü AOUT → SENSOR_PINI, VCC → 3V3, GND → GND
+//           Pompa rölesi IN → POMPA_PINI (pompa kendi adaptöründen beslenir, GND ortak)
 // Otomatik sulamayı MakerHex panelindeki Otomasyonlar bölümünden kurabilirsin
 // (ör. "toprak_nemi < 30 ise pompa = 1, 10 sn bekle, pompa = 0").
 //
-// Panelde değişkenler: toprak_nemi (%)  ·  pompa (aç/kapa, yazılabilir)  ·  pompa_durum (aç/kapa)
+// KURULUM (bir kez, kod yazmadan):
+//   1) Bu kodu karta yükle.
+//   2) Bilgisayarda Chrome/Edge ile makerhex.com → Cihazlar → Yeni cihaz → "Kartımı eşleştir"
+//      YA DA telefonla "MakerHex-XXXX" WiFi ağına bağlan (şifre: makerhex) ve açılan sayfayı doldur.
+//   3) Değişkenler ve panel kendiliğinden oluşur. Bilgileri silmek için BOOT tuşuna 5 sn bas.
 //
 // MakerHex hayati veya kritik güvenlik gerektiren sistemlerin kontrolünde kullanılamaz.
 
 #include <MakerHex.h>
 
-const char* WIFI_ADI       = "WIFI_ADIN";
-const char* WIFI_SIFRE     = "WIFI_SIFREN";
-const char* MQTT_KULLANICI = "PANELDEKI_KULLANICI_ADI";
-const char* MQTT_SIFRE     = "PANELDEKI_SIFRE";
-const char* TOPIC_ONEKI    = "PANELDEKI_TOPIC_ONEKI";
-
 #if defined(ESP8266)
   #define SENSOR_PINI A0
+  #define POMPA_PINI 5            // D1
+  const int TAM_ARALIK = 1023;
+#elif defined(CONFIG_IDF_TARGET_ESP32C3)
+  #define SENSOR_PINI 3
+  #define POMPA_PINI 4
+  const int TAM_ARALIK = 4095;
+#elif defined(ARDUINO_ARCH_RP2040)
+  #define SENSOR_PINI A0          // GPIO 26
+  #define POMPA_PINI 15
   const int TAM_ARALIK = 1023;
 #else
   #define SENSOR_PINI 34
+  #define POMPA_PINI 26
   const int TAM_ARALIK = 4095;
 #endif
-#define POMPA_PINI 26
 
 // Kalibrasyon: sensör havadayken ve suyun içindeyken seri porttaki ham değeri buraya yaz.
-int HAVADA = TAM_ARALIK;       // kuru
-int SUDA   = TAM_ARALIK * 4 / 10;  // ıslak
+int HAVADA = TAM_ARALIK;            // kuru
+int SUDA   = TAM_ARALIK * 4 / 10;   // ıslak
 
 MakerHex mh;
 unsigned long sonOkuma = 0;
 
 void setup() {
   Serial.begin(115200);
-  mh.setInterval(30);
-  mh.output("pompa", POMPA_PINI, MH_ACTIVE_LOW, "pompa_durum");
-  mh.begin(WIFI_ADI, WIFI_SIFRE, MQTT_KULLANICI, MQTT_SIFRE, TOPIC_ONEKI);
+  mh.setExample("028-akilli-saksi");
+  mh.sensor("toprak_nemi", "Toprak nemi", "%", 0, 0, 100);
+  mh.output("pompa", POMPA_PINI, MH_ACTIVE_LOW, "pompa_durum", "Pompa");
+  mh.begin();
 }
 
 void loop() {
   mh.loop();
-
   if (millis() - sonOkuma >= 1000) {
     sonOkuma = millis();
     int ham = analogRead(SENSOR_PINI);

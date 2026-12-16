@@ -14,5 +14,16 @@ output	KEYWORD2
 onCommand	KEYWORD2
 onSafeState	KEYWORD2
 outputState	KEYWORD2
+setExample	KEYWORD2
+setSetupPort	KEYWORD2
+setResetButton	KEYWORD2
+resetSettings	KEYWORD2
+sensor	KEYWORD2
+status	KEYWORD2
+info	KEYWORD2
+slider	KEYWORD2
+textInput	KEYWORD2
+button	KEYWORD2
+inSetup	KEYWORD2
 MH_ACTIVE_HIGH	LITERAL1
 MH_ACTIVE_LOW	LITERAL1

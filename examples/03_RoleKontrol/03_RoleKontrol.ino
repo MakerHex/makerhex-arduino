@@ -1,30 +1,36 @@
-// MakerHex — 03: Telefondan röle kontrolü (lamba, priz, fan)
-// Bağlantı: Röle VCC → 5V (VIN), IN → GPIO 26, GND → GND
+// MakerHex — 03: Telefondan röle kontrolü (lamba, fan)
+// Bağlantı: Röle VCC → 5V (VIN), IN → ROLE_PINI (aşağıdaki tablo), GND → GND
 // Röle açılışta ve WiFi/MakerHex bağlantısı koptuğu anda kendiliğinden kapanır.
+// Eğitimde 5–12 V lamba veya LED şerit kullan. 230 V bağlantıyı yalnız yetkili kişi yapmalı.
 //
-// Panelde değişkenler: role (aç/kapa, yazılabilir)  ·  role_durum (aç/kapa, yazılamaz)
-// 230 V ile çalışıyorsan bağlantıyı yetkili birine yaptır.
+// KURULUM (bir kez, kod yazmadan):
+//   1) Bu kodu karta yükle.
+//   2) Bilgisayarda Chrome/Edge ile makerhex.com → Cihazlar → Yeni cihaz → "Kartımı eşleştir"
+//      YA DA telefonla "MakerHex-XXXX" WiFi ağına bağlan (şifre: makerhex) ve açılan sayfayı doldur.
+//   3) Değişkenler ve panel kendiliğinden oluşur. Bilgileri silmek için BOOT tuşuna 5 sn bas.
 //
 // MakerHex hayati veya kritik güvenlik gerektiren sistemlerin kontrolünde kullanılamaz.
 
 #include <MakerHex.h>
 
-const char* WIFI_ADI       = "WIFI_ADIN";
-const char* WIFI_SIFRE     = "WIFI_SIFREN";
-const char* MQTT_KULLANICI = "PANELDEKI_KULLANICI_ADI";
-const char* MQTT_SIFRE     = "PANELDEKI_SIFRE";
-const char* TOPIC_ONEKI    = "PANELDEKI_TOPIC_ONEKI";
-
-#define ROLE_PINI 26
+#if defined(ESP8266)
+  #define ROLE_PINI 5             // D1
+#elif defined(CONFIG_IDF_TARGET_ESP32C3)
+  #define ROLE_PINI 4
+#elif defined(ARDUINO_ARCH_RP2040)
+  #define ROLE_PINI 15
+#else
+  #define ROLE_PINI 26
+#endif
 
 MakerHex mh;
 
 void setup() {
   Serial.begin(115200);
-  mh.setInterval(30);
+  mh.setExample("016-role-ile-lamba");
   // Hazır röle modüllerinin çoğu LOW ile çeker. Röle ters çalışıyorsa MH_ACTIVE_HIGH yap.
-  mh.output("role", ROLE_PINI, MH_ACTIVE_LOW, "role_durum");
-  mh.begin(WIFI_ADI, WIFI_SIFRE, MQTT_KULLANICI, MQTT_SIFRE, TOPIC_ONEKI);
+  mh.output("role", ROLE_PINI, MH_ACTIVE_LOW, "role_durum", "Lamba");
+  mh.begin();
 }
 
 void loop() {

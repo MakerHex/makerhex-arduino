@@ -2,15 +2,22 @@
 // Derleme: test/run_tests.sh
 #define private public
 #include "../src/MakerHex.h"
+#include "../src/MakerHexUtil.h"
+#include <WebServer.h>
 #undef private
+#include <map>
 #include <cassert>
 #include <iostream>
 
 unsigned long g_millis = 1000;
 int g_pin[64];
 int g_pinMode[64];
+int g_pinIn[64];
 MockSerial Serial;
 WiFiClass WiFi;
+MockESP ESP;
+std::map<std::string, std::string> g_prefs;
+WebServer* WebServer::last = nullptr;
 
 static int failures = 0;
 #define CHECK(cond, msg) do { if (!(cond)) { std::cout << "  HATA: " << msg << "\n"; failures++; } else { std::cout << "  ok: " << msg << "\n"; } } while (0)
@@ -18,9 +25,13 @@ static int failures = 0;
 static void tick(MakerHex& mh, unsigned long ms, unsigned long step = 100) {
   for (unsigned long t = 0; t < ms; t += step) { g_millis += step; mh.loop(); }
 }
-static std::string lastPub(MakerHex& mh) { return mh._mqtt.pubs.empty() ? "" : mh._mqtt.pubs.back().second; }
+static bool isData(const std::pair<std::string,std::string>& p) { return p.first.size() >= 5 && p.first.compare(p.first.size() - 5, 5, "/data") == 0; }
+static size_t dataCount(MakerHex& mh) { size_t n = 0; for (auto& p : mh._mqtt.pubs) if (isData(p)) n++; return n; }
+static std::string lastPub(MakerHex& mh) { for (auto it = mh._mqtt.pubs.rbegin(); it != mh._mqtt.pubs.rend(); ++it) if (isData(*it)) return it->second; return ""; }
+static std::string lastMeta(MakerHex& mh) { for (auto it = mh._mqtt.pubs.rbegin(); it != mh._mqtt.pubs.rend(); ++it) if (!isData(*it)) return it->second; return ""; }
 
 int main() {
+  for (int i = 0; i < 64; i++) g_pinIn[i] = HIGH;   // tuslar dirençle HIGH (basili degil)
   std::cout << "1) Baglanti, abonelik, ilk gonderim\n";
   {
     MakerHex mh;
@@ -35,24 +46,25 @@ int main() {
     CHECK(mh.connected(), "baglandi");
     CHECK(mh._mqtt.subs.size() == 1 && mh._mqtt.subs[0] == "kiraci/sera1/set/fan", "set/fan konusuna abone");
     CHECK(strstr(mh._clientId, "d_sera1_abc-246F28AABBCC") != nullptr, "client id = kullanici + MAC");
-    CHECK(mh._mqtt.pubs.size() == 1, "baglaninca hemen bir mesaj");
+    CHECK(dataCount(mh) == 1, "baglaninca hemen bir veri mesaji");
+    CHECK(mh._mqtt.pubs[0].first == "kiraci/sera1/meta", "once tanitim (meta) mesaji");
     CHECK(lastPub(mh) == "{\"sicaklik\":24.57,\"fan_durum\":0}", "JSON: NaN yok, durum var -> " + lastPub(mh));
     size_t warn = 0, pos = 0; while ((pos = Serial.all.find("'nem' okunamadi", pos)) != std::string::npos) { warn++; pos++; }
     CHECK(warn == 1, "NaN uyarisi bir kez yazildi");
 
     std::cout << "2) Paket araligi (30 sn)\n";
-    size_t before = mh._mqtt.pubs.size();
+    size_t before = dataCount(mh);
     tick(mh, 29000);
-    CHECK(mh._mqtt.pubs.size() == before, "30 sn dolmadan gonderim yok");
+    CHECK(dataCount(mh) == before, "30 sn dolmadan gonderim yok");
     tick(mh, 1500);
-    CHECK(mh._mqtt.pubs.size() == before + 1, "30 sn'de bir gonderim");
+    CHECK(dataCount(mh) == before + 1, "30 sn'de bir gonderim");
 
     std::cout << "3) Komut ve hemen durum bildirimi\n";
-    before = mh._mqtt.pubs.size();
+    before = dataCount(mh);
     mh._mqtt.inject("kiraci/sera1/set/fan", " 1\n");
     CHECK(g_pin[26] == LOW && mh.outputState("fan"), "fan ACIK (aktif-dusuk: pin LOW)");
     tick(mh, 200);
-    CHECK(mh._mqtt.pubs.size() == before + 1 && lastPub(mh).find("\"fan_durum\":1") != std::string::npos, "durum hemen gonderildi");
+    CHECK(dataCount(mh) == before + 1 && lastPub(mh).find("\"fan_durum\":1") != std::string::npos, "durum hemen gonderildi");
     mh._mqtt.inject("kiraci/sera1/set/fan", "off");
     CHECK(g_pin[26] == HIGH && !mh.outputState("fan"), "'off' ile KAPALI");
     mh._mqtt.inject("kiraci/sera1/set/fan", "abc");
@@ -62,9 +74,9 @@ int main() {
     tick(mh, 30000);  // payi yenile
     tick(mh, 30000);
     tick(mh, 30000);
-    before = mh._mqtt.pubs.size();
+    before = dataCount(mh);
     for (int k = 0; k < 6; k++) { mh._mqtt.inject("kiraci/sera1/set/fan", (k % 2) ? "0" : "1"); tick(mh, 200); }
-    size_t fast = mh._mqtt.pubs.size() - before;
+    size_t fast = dataCount(mh) - before;
     CHECK(fast <= 3, "6 komutta en fazla 3 hizli gonderim (" + std::to_string(fast) + ")");
 
     std::cout << "5) Guvenli durum: MQTT koparsa\n";
@@ -136,12 +148,13 @@ int main() {
     int lines0 = Serial.lines;
     size_t p0 = 0;
     tick(mh, 2000);
-    p0 = mh._mqtt.pubs.size();
+    p0 = dataCount(mh);
     int logged = Serial.lines - lines0;
     CHECK(p0 == 0, "tasan mesaj gonderilmedi");
     CHECK(logged < 6, "her turda hata yazilmadi (" + std::to_string(logged) + " satir)");
   }
 
+#include "test_v02.inc"
   std::cout << (failures ? "\nBASARISIZ: " : "\nTUM TESTLER GECTI") << (failures ? std::to_string(failures) : "") << "\n";
   return failures ? 1 : 0;
 }

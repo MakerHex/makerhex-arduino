@@ -8,8 +8,8 @@ class PubSubClient { public:
   bool accept = true, isConn = false; int st = -1; int connects = 0;
   std::vector<std::pair<std::string,std::string>> pubs; std::vector<std::string> subs;
   PubSubClient(::WiFiClientSecure&) {}
+  void setCallback(void (*f)(char*, uint8_t*, unsigned int)) { cb = f; }
   void setServer(const char*, uint16_t) {}
-  void setCallback(std::function<void(char*, uint8_t*, unsigned int)> f) { cb = f; }
   bool setBufferSize(uint16_t) { return true; }
   void setKeepAlive(uint16_t) {}
   void setSocketTimeout(uint16_t) {}

@@ -1,19 +1,18 @@
 // MakerHex — 02: DHT11 / DHT22 ile sıcaklık ve nem
-// Bağlantı: DHT VCC → 3V3, DATA → GPIO 4, GND → GND (modülde direnç yoksa DATA–VCC arasına 10 kΩ)
+// Bağlantı: DHT VCC → 3V3, DATA → GPIO 4 (ESP8266'da D2), GND → GND
+//           (4 bacaklı çıplak sensörde DATA–VCC arasına 10 kΩ direnç)
 // Ek kütüphane: "DHT sensor library" (Adafruit) + "Adafruit Unified Sensor"
 //
-// Panelde değişkenler: sicaklik (°C)  ·  nem (%)
+// KURULUM (bir kez, kod yazmadan):
+//   1) Bu kodu karta yükle.
+//   2) Bilgisayarda Chrome/Edge ile makerhex.com → Cihazlar → Yeni cihaz → "Kartımı eşleştir"
+//      YA DA telefonla "MakerHex-XXXX" WiFi ağına bağlan (şifre: makerhex) ve açılan sayfayı doldur.
+//   3) Değişkenler ve panel kendiliğinden oluşur. Bilgileri silmek için BOOT tuşuna 5 sn bas.
 //
 // MakerHex hayati veya kritik güvenlik gerektiren sistemlerin kontrolünde kullanılamaz.
 
 #include <MakerHex.h>
 #include <DHT.h>
-
-const char* WIFI_ADI       = "WIFI_ADIN";
-const char* WIFI_SIFRE     = "WIFI_SIFREN";
-const char* MQTT_KULLANICI = "PANELDEKI_KULLANICI_ADI";
-const char* MQTT_SIFRE     = "PANELDEKI_SIFRE";
-const char* TOPIC_ONEKI    = "PANELDEKI_TOPIC_ONEKI";
 
 #define DHT_PINI 4
 #define DHT_TURU DHT11            // DHT22 kullanıyorsan: DHT22
@@ -25,13 +24,14 @@ unsigned long sonOkuma = 0;
 void setup() {
   Serial.begin(115200);
   dht.begin();
-  mh.setInterval(30);             // Paketine göre: Ücretsiz 30, Maker 5, Pro 1
-  mh.begin(WIFI_ADI, WIFI_SIFRE, MQTT_KULLANICI, MQTT_SIFRE, TOPIC_ONEKI);
+  mh.setExample("008-dht11-sicaklik-nem");
+  mh.sensor("sicaklik", "Sıcaklık", "°C", 1, 0, 50);
+  mh.sensor("nem", "Nem", "%", 0, 0, 100);
+  mh.begin();
 }
 
 void loop() {
   mh.loop();
-
   // DHT sensörü en fazla 2 saniyede bir okunabilir
   if (millis() - sonOkuma >= 2000) {
     sonOkuma = millis();
