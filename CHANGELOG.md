@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 0.2.1
+- Eşleştirmede HTTP 423 (`DEVICE_ONLINE`): aynı kart panelde hâlâ çevrimiçi görünüyorsa `MHX FAIL claim_online` yazılır, 30 sn arayla kendiliğinden tekrar denenir.
+
 ## 0.2.0 — kolay kurulum (yayın öncesi, kart testi bekliyor)
 - **Bilgisiz başlatma:** `mh.begin()` — WiFi ve MakerHex bilgileri koda yazılmaz, kartta saklanır
   (ESP32: Preferences, ESP8266 ve Pico: EEPROM).

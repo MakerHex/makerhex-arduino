@@ -431,6 +431,14 @@ int MakerHex::claimDevice() {
     startPortal(0);
     return -1;
   }
+  if (status == 423) {
+    // Panelde aynı MAC'li cihaz hâlâ çevrimiçi görünüyor (güvenlik: çalışan cihazın kimliği alınamaz).
+    // Gerçek yeniden eşleştirmede birkaç dakika içinde çevrimdışı sayılır; kod geçerli kalır, tekrar denenir.
+    emitFail("claim_online");
+    log("Bu kart panelde hala cevrimici gorunuyor. Birkac dakika icinde kendiliginden tekrar denenecek.");
+    _claimRetryMs = 30000;
+    return 0;
+  }
   if (status == 429) {
     log("Cok fazla deneme. 1 dk sonra tekrar.");
     _claimRetryMs = MH_CLAIM_BUSY_MS;

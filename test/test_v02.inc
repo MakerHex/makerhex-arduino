@@ -34,7 +34,7 @@
     Serial.all.clear();
     Serial.feed("MHX PING\n");
     g_millis += 10; mh.loop();
-    CHECK(Serial.all.find("MHX PONG makerhex-arduino/0.2.0 esp32 001-ilk-baglanti 24:6F:28:AA:BB:CC setup") != std::string::npos, "PING -> PONG");
+    CHECK(Serial.all.find("MHX PONG makerhex-arduino/0.2.1 esp32 001-ilk-baglanti 24:6F:28:AA:BB:CC setup") != std::string::npos, "PING -> PONG");
     Serial.feed("MHX CFG {\"s\":\"EvAgi\",\"p\":\"1234\",\"c\":\"MHX-7K2P-9QD4\"}\n");
     g_millis += 10; mh.loop();
     CHECK(Serial.all.find("MHX ERR WIFI_PASS") != std::string::npos, "kisa WiFi sifresi reddedildi");
@@ -82,7 +82,7 @@
     CHECK(mh.connected() && strcmp(mh._clientId, "d_sera_x1-246F28AABBCC") == 0, "MakerHex'e baglandi (sunucunun client id'si)");
     CHECK(Serial.all.find("MHX STATE claim") != std::string::npos && Serial.all.find("MHX STATE online") != std::string::npos, "durum satirlari: claim ... online");
     std::string m = lastMeta(mh);
-    CHECK(m.find("\"fw\":\"makerhex-arduino/0.2.0\"") != std::string::npos && m.find("\"example\":\"008-dht11\"") != std::string::npos, "meta: surum ve ornek");
+    CHECK(m.find("\"fw\":\"makerhex-arduino/0.2.1\"") != std::string::npos && m.find("\"example\":\"008-dht11\"") != std::string::npos, "meta: surum ve ornek");
     CHECK(m.find("{\"k\":\"sicaklik\",\"t\":\"num\",\"l\":\"S\xc4\xb1" "cakl\xc4\xb1k\",\"u\":\"\xc2\xb0" "C\",\"d\":1,\"min\":-10,\"max\":50}") != std::string::npos, "meta: sensor -> " + m);
     CHECK(m.find("{\"k\":\"led\",\"t\":\"bool\",\"l\":\"LED\",\"w\":1}") != std::string::npos, "meta: cikis yazilabilir");
     CHECK(m.find("{\"k\":\"led_durum\",\"t\":\"bool\",\"l\":\"LED durumu\",\"on\":\"A\xc3\xa7\xc4\xb1k\",\"off\":\"Kapal\xc4\xb1\"}") != std::string::npos, "meta: cikis durumu");
@@ -127,8 +127,14 @@
     tick(mh, 10000);
     CHECK(mh._tls.connects == c0, "15 sn dolmadan tekrar yok");
     mh._tls.canConnect = true;
-    mh._tls.response = "HTTP/1.1 404 Not Found\r\n\r\n{\"error\":\"CODE_INVALID\"}";
+    mh._tls.response = "HTTP/1.1 423 Locked\r\n\r\n{\"error\":\"DEVICE_ONLINE\"}";
     tick(mh, 6000);
+    CHECK(Serial.all.find("MHX FAIL claim_online") != std::string::npos && mh._cfg.code[0] != '\0' && !mh.inSetup(), "423: kod korunur, kurulum agi acilmaz");
+    c0 = mh._tls.connects;
+    tick(mh, 20000);
+    CHECK(mh._tls.connects == c0, "423: 30 sn dolmadan tekrar yok");
+    mh._tls.response = "HTTP/1.1 404 Not Found\r\n\r\n{\"error\":\"CODE_INVALID\"}";
+    tick(mh, 11000);
     CHECK(Serial.all.find("MHX FAIL claim_invalid") != std::string::npos, "gecersiz kod bildirildi");
     CHECK(mh.inSetup() && mh._cfg.code[0] == '\0', "kod silindi, kurulum agi acildi");
     CHECK(g_prefs["cfg"].find("\"s\":\"EvAgi\"") != std::string::npos, "WiFi bilgisi korundu");

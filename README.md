@@ -129,6 +129,7 @@ Seri Port Ekranı'nı **115200** baud ile aç. Kütüphane her adımı `[MakerHe
 | `WiFi'ye baglanilamadi` | Ağ adı veya şifre yanlış ya da modem kapalı. Kurulum ağı 5 dk açılır, sonra kart yeniden dener. ESP kartları yalnız 2,4 GHz ağlara bağlanır. |
 | `Saat bekleniyor (NTP)...` uzun sürüyor | İnternet erişimi yok veya NTP (UDP 123) engelli. |
 | `Eslestirme kodu gecersiz ya da suresi dolmus` | Panelden yeni kod al (60 dk geçerli, tek kullanımlık). |
+| `Bu kart panelde hala cevrimici gorunuyor` | Aynı kart az önce bağlıydı. Kart birkaç dakika içinde kendiliğinden tekrar dener; bir şey yapman gerekmez. |
 | `Paketindeki cihaz siniri dolu` | Panelde bir cihazı sil ya da paketini yükselt. |
 | `Baglanamadi (kod -2)` | Sunucuya ulaşılamadı: internet, port 8883 engeli veya sertifika/saat sorunu. |
 | `Baglanamadi (kod 4)` veya `(kod 5)` | Şifre reddedildi: cihaz panelde silinmiş ya da erişimi kapatılmış. BOOT tuşuna 5 sn basıp yeniden eşleştir. |
@@ -144,7 +145,7 @@ Kart seri portta (115200 baud) şu satırları anlar. makerhex.com kurulum sayfa
 | `MHX CFG {"s":"WiFi","p":"şifre","c":"MHX-XXXX-XXXX","n":"Cihaz adı"}` | `MHX OK` (kart kaydeder ve yeniden başlar) ya da `MHX ERR <WIFI_SSID / WIFI_PASS / CODE_FORMAT / CODE_REQUIRED / MANUAL_MODE / STORAGE / TOO_LONG>` |
 | `MHX RESET` | `MHX OK`, bilgiler silinir, kart yeniden başlar |
 
-Kart ilerledikçe `MHX STATE <setup|wifi|time|claim|mqtt|online>` ve hata olunca `MHX FAIL <wifi_auth|wifi_notfound|claim_invalid|claim_limit|claim_net|mqtt_auth>` yazar. Kod `c` verilmezse yalnız WiFi bilgisi değişir (kart daha önce eşleştirildiyse).
+Kart ilerledikçe `MHX STATE <setup|wifi|time|claim|mqtt|online>` ve hata olunca `MHX FAIL <wifi_auth|wifi_notfound|claim_invalid|claim_limit|claim_online|claim_net|mqtt_auth>` yazar. Kod `c` verilmezse yalnız WiFi bilgisi değişir (kart daha önce eşleştirildiyse).
 
 ## Geliştiriciler için
 

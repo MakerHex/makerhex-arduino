@@ -26,7 +26,7 @@
 
 #include <PubSubClient.h>
 
-#define MAKERHEX_VERSION "0.2.0"
+#define MAKERHEX_VERSION "0.2.1"
 
 // Aşağıdaki sınırlar, kütüphaneyi eklemeden önce #define ile değiştirilebilir.
 #ifndef MAKERHEX_MAX_VALUES
