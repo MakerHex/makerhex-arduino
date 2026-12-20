@@ -29,7 +29,7 @@ void loop() {
 
 1. **Kodu karta yükle.** Arduino IDE'de bir örnek aç ve yükle. İleride makerhex.com'da "Kartıma yükle" düğmesiyle Arduino IDE gerekmeyecek.
 2. **Kartı eşleştir.** İki yoldan biri:
-   - **Bilgisayarda (Chrome / Edge):** makerhex.com → Cihazlar → Yeni cihaz → **Kartımı eşleştir**. Kart USB'ye takılıyken WiFi adını ve şifresini yaz; sayfa eşleştirme kodunu kendisi alır ve karta gönderir.
+   - **Bilgisayarda (Chrome / Edge):** makerhex.com → Cihazlar → **Kartıma yükle** → örneği seç (kendi kodunsa **Kendi programım**) → **Kartımda MakerHex programı zaten yüklü**. Kart USB'ye takılıyken WiFi adını ve şifresini yaz; sayfa eşleştirme kodunu kendisi alır ve karta gönderir.
    - **Telefonda:** Kart ilk açılışta **`MakerHex-XXXX`** adında bir WiFi ağı açar (şifre: **`makerhex`**). Bu ağa bağlan; açılan sayfaya WiFi bilgilerini ve paneldeki **Kolay ekle** ekranından aldığın **eşleştirme kodunu** (`MHX-XXXX-XXXX`, 60 dk geçerli) yaz.
 3. **Paneli aç.** Kart MakerHex'e bağlanır, değişkenler ve panel kendiliğinden oluşur.
 

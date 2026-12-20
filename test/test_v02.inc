@@ -34,7 +34,7 @@
     Serial.all.clear();
     Serial.feed("MHX PING\n");
     g_millis += 10; mh.loop();
-    CHECK(Serial.all.find("MHX PONG makerhex-arduino/0.2.1 esp32 001-ilk-baglanti 24:6F:28:AA:BB:CC setup") != std::string::npos, "PING -> PONG");
+    CHECK(Serial.all.find("MHX PONG makerhex-arduino/0.2.2 esp32 001-ilk-baglanti 24:6F:28:AA:BB:CC setup") != std::string::npos, "PING -> PONG");
     Serial.feed("MHX CFG {\"s\":\"EvAgi\",\"p\":\"1234\",\"c\":\"MHX-7K2P-9QD4\"}\n");
     g_millis += 10; mh.loop();
     CHECK(Serial.all.find("MHX ERR WIFI_PASS") != std::string::npos, "kisa WiFi sifresi reddedildi");
@@ -82,7 +82,7 @@
     CHECK(mh.connected() && strcmp(mh._clientId, "d_sera_x1-246F28AABBCC") == 0, "MakerHex'e baglandi (sunucunun client id'si)");
     CHECK(Serial.all.find("MHX STATE claim") != std::string::npos && Serial.all.find("MHX STATE online") != std::string::npos, "durum satirlari: claim ... online");
     std::string m = lastMeta(mh);
-    CHECK(m.find("\"fw\":\"makerhex-arduino/0.2.1\"") != std::string::npos && m.find("\"example\":\"008-dht11\"") != std::string::npos, "meta: surum ve ornek");
+    CHECK(m.find("\"fw\":\"makerhex-arduino/0.2.2\"") != std::string::npos && m.find("\"example\":\"008-dht11\"") != std::string::npos, "meta: surum ve ornek");
     CHECK(m.find("{\"k\":\"sicaklik\",\"t\":\"num\",\"l\":\"S\xc4\xb1" "cakl\xc4\xb1k\",\"u\":\"\xc2\xb0" "C\",\"d\":1,\"min\":-10,\"max\":50}") != std::string::npos, "meta: sensor -> " + m);
     CHECK(m.find("{\"k\":\"led\",\"t\":\"bool\",\"l\":\"LED\",\"w\":1}") != std::string::npos, "meta: cikis yazilabilir");
     CHECK(m.find("{\"k\":\"led_durum\",\"t\":\"bool\",\"l\":\"LED durumu\",\"on\":\"A\xc3\xa7\xc4\xb1k\",\"off\":\"Kapal\xc4\xb1\"}") != std::string::npos, "meta: cikis durumu");

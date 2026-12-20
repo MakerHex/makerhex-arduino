@@ -7,7 +7,7 @@
 //
 // KURULUM (bir kez, kod yazmadan):
 //   1) Bu kodu karta yükle.
-//   2) Bilgisayarda Chrome/Edge ile makerhex.com → Cihazlar → Yeni cihaz → "Kartımı eşleştir"
+//   2) Bilgisayarda Chrome/Edge ile makerhex.com → Cihazlar → "Kartıma yükle" → bu örneği seç → "Kartımda MakerHex programı zaten yüklü"
 //      YA DA telefonla "MakerHex-XXXX" WiFi ağına bağlan (şifre: makerhex) ve açılan sayfayı doldur.
 //   3) Değişkenler ve panel kendiliğinden oluşur. Bilgileri silmek için BOOT tuşuna 5 sn bas.
 //

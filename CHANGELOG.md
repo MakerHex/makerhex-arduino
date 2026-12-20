@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 0.2.2
+
+- Yeni örnek: `00_BosSablon` (kendi programın için başlangıç: bir ölçüm, bir çıkış, kart başına pin tablosu).
+- Örneklerdeki ve README'deki kurulum yolu yeni "Kartıma yükle" sihirbazına göre güncellendi.
+
 ## 0.2.1
 - Eşleştirmede HTTP 423 (`DEVICE_ONLINE`): aynı kart panelde hâlâ çevrimiçi görünüyorsa `MHX FAIL claim_online` yazılır, 30 sn arayla kendiliğinden tekrar denenir.
 
