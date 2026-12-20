@@ -1,4 +1,4 @@
-// MakerHex — 01: İlk bağlantı
+// MakerHex — 001: İlk bağlantı
 // Kartın açık kaldığı süreyi gönderir, karttaki LED'i panelden yakıp söndürür.
 // Sensör gerekmez; sadece kart ve USB kablosu.
 //

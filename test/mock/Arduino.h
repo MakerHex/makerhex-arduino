@@ -50,7 +50,7 @@ class String { public:
   String& operator+=(const String& o) { s += o.s; return *this; }
   bool operator==(const char* c) const { return s == c; }
   friend String operator+(const String& a, const char* b) { return String(a.s + b); } };
-struct MockESP { int restarts = 0; void restart() { restarts++; } };
+struct MockESP { int restarts = 0; void restart() { restarts++; } uint32_t getFreeHeap() { return 100000; } };
 extern MockESP ESP;
 #define LED_BUILTIN 2
 #define A0 17

@@ -1,4 +1,4 @@
-// MakerHex — 00: Boş şablon (kendi programın için başlangıç)
+// MakerHex — 000: Boş şablon (kendi programın için başlangıç)
 // Bir analog değeri panelde gösterir, panelden bir LED yakar. Pinleri kendi kartına göre değiştir.
 //
 // KURULUM (bir kez, kod yazmadan):

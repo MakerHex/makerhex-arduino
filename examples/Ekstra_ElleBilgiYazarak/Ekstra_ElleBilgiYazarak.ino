@@ -1,4 +1,4 @@
-// MakerHex — 06: Bilgileri koda yazarak bağlanma (ayrıntılı yol)
+// MakerHex — Ekstra: Bilgileri koda yazarak bağlanma (ayrıntılı yol)
 // Eşleştirme kodu yerine bilgileri doğrudan koda yazmak isteyenler için.
 // Bilgiler: Panelde cihazı "Gelişmiş" sekmesiyle oluştur → cihaz sayfasındaki "MQTT bağlantı bilgileri".
 // Bu yolda değişkenleri panelde kendin tanımlayabilir ya da cihazda "otomatik değişken" açık bırakabilirsin.

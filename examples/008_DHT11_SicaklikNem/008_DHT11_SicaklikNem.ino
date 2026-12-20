@@ -1,4 +1,4 @@
-// MakerHex — 02: DHT11 / DHT22 ile sıcaklık ve nem
+// MakerHex — 008: DHT11 / DHT22 ile sıcaklık ve nem
 // Bağlantı: DHT VCC → 3V3, DATA → GPIO 4 (ESP8266'da D2), GND → GND
 //           (4 bacaklı çıplak sensörde DATA–VCC arasına 10 kΩ direnç)
 // Ek kütüphane: "DHT sensor library" (Adafruit) + "Adafruit Unified Sensor"

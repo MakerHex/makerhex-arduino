@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 0.3.0
+
+- 12 yeni örnek: 002 kart sağlığı, 003 LED parlaklığı, 004 buton sayacı, 005 dokunmatik anahtar, 006 kapı sensörü, 007 uzaktan zil, 009 AM2301, 010 DS18B20, 011 BH1750, 012 toprak nemi, 013 PIR, 016 röle.
+- Örnek adları makerhex.com/ornekler numaralarıyla aynı oldu (ör. `01_IlkBaglanti` → `001_IlkBaglanti`, `02_DHT_SicaklikNem` → `008_DHT11_SicaklikNem`, `04_ToprakNemi_Pompa` → `028_AkilliSaksi`). GPS ve elle bilgi örnekleri `Ekstra_` ile başlar.
+- Ortak pin haritası: aynı rol her örnekte aynı pinde (ör. röle ESP32-C3'te 7, ESP8266'da D0). Röle ve pompa örneklerinde ESP32-C3 ve ESP8266 pinleri değişti.
+
 ## 0.2.2
 
 - Yeni örnek: `00_BosSablon` (kendi programın için başlangıç: bir ölçüm, bir çıkış, kart başına pin tablosu).

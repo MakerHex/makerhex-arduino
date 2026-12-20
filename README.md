@@ -60,14 +60,42 @@ WiFi şifren yalnız kartta saklanır, MakerHex'e gönderilmez. Kayıtlı bilgil
 
 | Örnek | Ne yapar | Ek kütüphane |
 |---|---|---|
-| `01_IlkBaglanti` | Çalışma süresini gönderir, karttaki LED'i panelden yakar | — |
-| `02_DHT_SicaklikNem` | DHT11/DHT22 sıcaklık ve nem | DHT sensor library, Adafruit Unified Sensor |
-| `03_RoleKontrol` | Telefondan röle (lamba, fan) | — |
-| `04_ToprakNemi_Pompa` | Toprak nemi yüzdesi + pompa rölesi | — |
-| `05_GPS_Konum` | GPS konumu (harita bileşeni), yalnız ESP32 | TinyGPSPlus |
-| `06_ElleBilgiYazarak` | Eşleştirme yerine bilgileri koda yazma (ayrıntılı yol) | — |
+| `000_BosSablon` | Kendi programın için başlangıç: bir ölçüm, bir çıkış | — |
+| `001_IlkBaglanti` | Çalışma süresini gönderir, karttaki LED'i panelden yakar | — |
+| `002_KartSagligi` | Kablo yok. Kartın Wi‑Fi sinyalini, boş belleğini ve ne kadar süredir açık olduğunu panelde izle. | — |
+| `003_LedParlaklik` | Paneldeki kaydırıcıyla LED'in parlaklığını yüzde yüzde ayarla. | — |
+| `004_ButonSayaci` | Butona her basışını say, panelde anında gör; panelden sayacı sıfırla. | — |
+| `005_DokunmatikAnahtar` | Dokunmatik butona dokununca karttaki LED yanıp söner; durumu panelde görürsün, panelden de değiştirirsin. | — |
+| `006_KapiSensoru` | Kapıya bir reed anahtar ve mıknatıs koy; açılınca panelde anında gör, kaç kez açıldığını say. | — |
+| `007_UzaktanZil` | Paneldeki düğmeyle buzzer'ı üç kez öttür, tonunu kaydırıcıyla ayarla. | — |
+| `008_DHT11_SicaklikNem` | DHT11/DHT22 sıcaklık ve nem | DHT sensor library, Adafruit Unified Sensor |
+| `009_AM2301_DisOrtam` | Kablolu AM2301 sensörüyle balkonun ya da serinin sıcaklığını ve nemini panelde izle. | DHT sensor library (Adafruit), Adafruit Unified Sensor |
+| `010_DS18B20_SuSicakligi` | DS18B20 sondasını suya ya da toprağa daldır; sıcaklığı panelde izle. | OneWire, DallasTemperature |
+| `011_BH1750_Isik` | Odanın ne kadar aydınlık olduğunu lüks cinsinden ölç; karanlık mı aydınlık mı panelde gör. | BH1750 (Christopher Laws) |
+| `012_ToprakNemi` | Saksının toprağı kuru mu ıslak mı? Nemi yüzde olarak panelde izle, sensörünü kendin ayarla. | — |
+| `013_PIR_Hareket` | Odada biri hareket edince panelde anında gör, gün içinde kaç kez hareket olduğunu say. | — |
+| `016_RoleIleLamba` | Paneldeki anahtarla röleyi aç kapa; 12 V lamba ya da LED şeridi telefondan yak. | — |
+| `028_AkilliSaksi` | Toprak nemi yüzdesi + pompa rölesi | — |
+| `Ekstra_GPS_Konum` | GPS konumu (harita bileşeni), yalnız ESP32 | TinyGPSPlus |
+| `Ekstra_ElleBilgiYazarak` | Eşleştirme yerine bilgileri koda yazma (ayrıntılı yol) | — |
 
-Pin numaraları her örneğin başında kart başına bir tabloda (ESP32, ESP32-C3, ESP8266, Pico 2 W). 30 örneklik eğitim serisi: [makerhex.com/ornekler](https://makerhex.com/ornekler).
+Örnek numaraları makerhex.com/ornekler sayfasındaki numaralarla aynıdır. Pin numaraları her örneğin başında kart başına bir tabloda (ESP32, ESP32-C3, ESP8266, Pico 2 W). 30 örneklik eğitim serisi: [makerhex.com/ornekler](https://makerhex.com/ornekler).
+
+## Ortak pin haritası
+
+Bütün örneklerde aynı iş aynı pindedir; böylece örnekleri birleştirirken çakışma olmaz.
+
+| Ne | ESP32 | ESP32-C3 | ESP8266 | Pico 2 W |
+|---|---|---|---|---|
+| Dijital giriş (buton, anahtar, PIR, dokunmatik) | D27 | 3 | D5 | GP14 (pin 19) |
+| LED / PWM çıkış | D25 | 5 | D6 | GP16 (pin 21) |
+| Buzzer | D32 | 6 | D8 | GP17 (pin 22) |
+| Röle | D26 | 7 | D0 | GP15 (pin 20) |
+| 1-Wire (DS18B20) | D33 | 10 | D7 | GP18 (pin 24) |
+| Analog giriş | D34 | 1 | A0 | GP26 (pin 31) |
+| DHT11 / AM2301 | D4 | 4 | D2 | GP4 (pin 6) |
+| I2C SDA | D21 | 8 | D2 | GP4 (pin 6) |
+| I2C SCL | D22 | 9 | D1 | GP5 (pin 7) |
 
 ## Komutlar
 
@@ -76,7 +104,7 @@ Pin numaraları her örneğin başında kart başına bir tabloda (ESP32, ESP32-
 | Komut | Açıklama |
 |---|---|
 | `mh.begin()` | Kolay yol. Bilgiler kartta saklanır; yoksa kurulum başlar. |
-| `mh.begin(wifiAdi, wifiSifre, mqttKullanici, mqttSifre, topicOneki)` | Elle yol: bilgileri koda yazarsın (`06_ElleBilgiYazarak`). |
+| `mh.begin(wifiAdi, wifiSifre, mqttKullanici, mqttSifre, topicOneki)` | Elle yol: bilgileri koda yazarsın (`Ekstra_ElleBilgiYazarak`). |
 | `mh.loop()` | `loop()` içinde her turda çağır. Uzun `delay()` kullanma. |
 | `mh.setExample("001-ilk-baglanti")` | Panel cihaz sayfasında hangi örnek olduğunu gösterir. |
 | `mh.setInterval(saniye)` | Gönderim aralığını elle ver. Verilmezse paketinin aralığı kullanılır. |

@@ -42,33 +42,69 @@ jobs:
               - name: esp32:esp32
                 source-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
             sketches: |
-              - examples/01_IlkBaglanti
-              - examples/02_DHT_SicaklikNem
-              - examples/03_RoleKontrol
-              - examples/04_ToprakNemi_Pompa
-              - examples/06_ElleBilgiYazarak
+              - examples/000_BosSablon
+              - examples/001_IlkBaglanti
+              - examples/002_KartSagligi
+              - examples/003_LedParlaklik
+              - examples/004_ButonSayaci
+              - examples/005_DokunmatikAnahtar
+              - examples/006_KapiSensoru
+              - examples/007_UzaktanZil
+              - examples/008_DHT11_SicaklikNem
+              - examples/009_AM2301_DisOrtam
+              - examples/010_DS18B20_SuSicakligi
+              - examples/011_BH1750_Isik
+              - examples/012_ToprakNemi
+              - examples/013_PIR_Hareket
+              - examples/016_RoleIleLamba
+              - examples/028_AkilliSaksi
+              - examples/Ekstra_ElleBilgiYazarak
           - name: Pico 2 W
             fqbn: rp2040:rp2040:rpipico2w
             platforms: |
               - name: rp2040:rp2040
                 source-url: https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
             sketches: |
-              - examples/01_IlkBaglanti
-              - examples/02_DHT_SicaklikNem
-              - examples/03_RoleKontrol
-              - examples/04_ToprakNemi_Pompa
-              - examples/06_ElleBilgiYazarak
+              - examples/000_BosSablon
+              - examples/001_IlkBaglanti
+              - examples/002_KartSagligi
+              - examples/003_LedParlaklik
+              - examples/004_ButonSayaci
+              - examples/005_DokunmatikAnahtar
+              - examples/006_KapiSensoru
+              - examples/007_UzaktanZil
+              - examples/008_DHT11_SicaklikNem
+              - examples/009_AM2301_DisOrtam
+              - examples/010_DS18B20_SuSicakligi
+              - examples/011_BH1750_Isik
+              - examples/012_ToprakNemi
+              - examples/013_PIR_Hareket
+              - examples/016_RoleIleLamba
+              - examples/028_AkilliSaksi
+              - examples/Ekstra_ElleBilgiYazarak
           - name: ESP8266
             fqbn: esp8266:esp8266:nodemcuv2
             platforms: |
               - name: esp8266:esp8266
                 source-url: https://arduino.esp8266.com/stable/package_esp8266com_index.json
             sketches: |
-              - examples/01_IlkBaglanti
-              - examples/02_DHT_SicaklikNem
-              - examples/03_RoleKontrol
-              - examples/04_ToprakNemi_Pompa
-              - examples/06_ElleBilgiYazarak
+              - examples/000_BosSablon
+              - examples/001_IlkBaglanti
+              - examples/002_KartSagligi
+              - examples/003_LedParlaklik
+              - examples/004_ButonSayaci
+              - examples/005_DokunmatikAnahtar
+              - examples/006_KapiSensoru
+              - examples/007_UzaktanZil
+              - examples/008_DHT11_SicaklikNem
+              - examples/009_AM2301_DisOrtam
+              - examples/010_DS18B20_SuSicakligi
+              - examples/011_BH1750_Isik
+              - examples/012_ToprakNemi
+              - examples/013_PIR_Hareket
+              - examples/016_RoleIleLamba
+              - examples/028_AkilliSaksi
+              - examples/Ekstra_ElleBilgiYazarak
     steps:
       - uses: actions/checkout@v4
       - uses: arduino/compile-sketches@v1
@@ -82,3 +118,6 @@ jobs:
             - name: DHT sensor library
             - name: Adafruit Unified Sensor
             - name: TinyGPSPlus
+            - name: OneWire
+            - name: DallasTemperature
+            - name: BH1750

@@ -1,4 +1,4 @@
-// MakerHex — 05: GPS ile konum (harita bileşeni)
+// MakerHex — Ekstra: GPS ile konum (harita bileşeni)
 // Yalnız ESP32. Bağlantı: GPS (NEO-6M) TX → GPIO 16, RX → GPIO 17, VCC → 3V3/5V (modüle göre), GND → GND
 // Ek kütüphane: "TinyGPSPlus" (Mikal Hart)
 // GPS ilk konumu açık havada birkaç dakikada bulur; bulana kadar konum gönderilmez.

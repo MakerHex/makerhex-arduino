@@ -1,4 +1,4 @@
-// MakerHex — 04: Toprak nemi ve sulama pompası
+// MakerHex — 028: Toprak nemi ve sulama pompası
 // Bağlantı: Kapasitif toprak nem sensörü AOUT → SENSOR_PINI, VCC → 3V3, GND → GND
 //           Pompa rölesi IN → POMPA_PINI (pompa kendi adaptöründen beslenir, GND ortak)
 // Otomatik sulamayı MakerHex panelindeki Otomasyonlar bölümünden kurabilirsin
@@ -16,11 +16,11 @@
 
 #if defined(ESP8266)
   #define SENSOR_PINI A0
-  #define POMPA_PINI 5            // D1
+  #define POMPA_PINI 16           // D0
   const int TAM_ARALIK = 1023;
 #elif defined(CONFIG_IDF_TARGET_ESP32C3)
-  #define SENSOR_PINI 3
-  #define POMPA_PINI 4
+  #define SENSOR_PINI 1
+  #define POMPA_PINI 7
   const int TAM_ARALIK = 4095;
 #elif defined(ARDUINO_ARCH_RP2040)
   #define SENSOR_PINI A0          // GPIO 26
