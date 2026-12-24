@@ -1,8 +1,11 @@
 # Değişiklikler
 
-## Yayımlanmadı (0.3.2)
+## 0.3.2
 
-- 8 yeni örnek: 014 SCD30 CO₂, 015 INMP441 ses seviyesi (yalnız ESP32/C3), 017 iki kanal zamanlayıcı, 019 termostat, 020 otomatik gece lambası, 021 OLED ekrana mesaj, 024 PN532 NFC kart okuma, 028 akıllı saksı (yeniden yazıldı: otomatik sulama, eşik ve süre panelden).
+- **Mesaj tamponu 2048 bayt** (önceden 1024). Çok değişkenli örneklerde (13–14 değişken) tanıtım mesajı 1024 bayta sığmıyor, son değişkenler panele gelmiyordu. Sunucu sınırı 4096 bayt.
+- 8 yeni örnek daha (parti 4): 018 PCF8574 8 giriş/çıkış, 022 GC9A01 yuvarlak gösterge, 023 MAX98357 sesli uyarı (yalnız ESP32/C3), 025 NFC kapı kilidi (maket), 026 mini hava istasyonu, 027 CO₂ trafik lambası, 029 mini sera ve 030 akıllı ev maketi (ikisi ESP8266 hariç). Böylece 30 örneğin hepsi tamam.
+- Ortak pin haritasına eklenenler: SPI ekran (ESP32 SCK D18 / MOSI D23 / CS D5 / DC D17 / RST D16), I2S ses çıkışı (buzzer pini), I2C ile birlikte kullanılan DHT (ESP8266 D5, Pico GP14).
+- Parti 3'teki 8 örnek: 014 SCD30 CO₂, 015 INMP441 ses seviyesi (yalnız ESP32/C3), 017 iki kanal zamanlayıcı, 019 termostat, 020 otomatik gece lambası, 021 OLED ekrana mesaj, 024 PN532 NFC kart okuma, 028 akıllı saksı (yeniden yazıldı: otomatik sulama, eşik ve süre panelden).
 - Ortak pin haritasına eklenenler: ikinci röle (ESP32 D25, C3 5, ESP8266 D6, Pico GP16), I2S mikrofon (ESP32 SCK D14 / WS D13 / SD D35; C3 0 / 21 / 20).
 - 000 boş şablonda ESP32-C3 analog pini 1 oldu (ortak harita).
 

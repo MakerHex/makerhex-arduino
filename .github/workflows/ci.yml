@@ -63,6 +63,14 @@ jobs:
               - examples/020_OtomatikGeceLambasi
               - examples/021_OLED_Mesaj
               - examples/024_NFC_KartOkuma
+              - examples/018_PCF8574_8Kanal
+              - examples/022_GC9A01_YuvarlakGosterge
+              - examples/023_MAX98357_SesliUyari
+              - examples/025_NFC_KapiKilidi
+              - examples/026_MiniHavaIstasyonu
+              - examples/027_CO2_TrafikLambasi
+              - examples/029_MiniSera
+              - examples/030_AkilliEvMaketi
               - examples/016_RoleIleLamba
               - examples/028_AkilliSaksi
               - examples/Ekstra_ElleBilgiYazarak
@@ -92,6 +100,13 @@ jobs:
               - examples/020_OtomatikGeceLambasi
               - examples/021_OLED_Mesaj
               - examples/024_NFC_KartOkuma
+              - examples/018_PCF8574_8Kanal
+              - examples/022_GC9A01_YuvarlakGosterge
+              - examples/025_NFC_KapiKilidi
+              - examples/026_MiniHavaIstasyonu
+              - examples/027_CO2_TrafikLambasi
+              - examples/029_MiniSera
+              - examples/030_AkilliEvMaketi
               - examples/016_RoleIleLamba
               - examples/028_AkilliSaksi
               - examples/Ekstra_ElleBilgiYazarak
@@ -121,6 +136,11 @@ jobs:
               - examples/020_OtomatikGeceLambasi
               - examples/021_OLED_Mesaj
               - examples/024_NFC_KartOkuma
+              - examples/018_PCF8574_8Kanal
+              - examples/022_GC9A01_YuvarlakGosterge
+              - examples/025_NFC_KapiKilidi
+              - examples/026_MiniHavaIstasyonu
+              - examples/027_CO2_TrafikLambasi
               - examples/016_RoleIleLamba
               - examples/028_AkilliSaksi
               - examples/Ekstra_ElleBilgiYazarak
@@ -145,3 +165,4 @@ jobs:
             - name: Adafruit SSD1306
             - name: Adafruit BusIO
             - name: Adafruit PN532
+            - name: Adafruit GC9A01A

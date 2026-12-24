@@ -26,7 +26,7 @@
 
 #include <PubSubClient.h>
 
-#define MAKERHEX_VERSION "0.3.1"
+#define MAKERHEX_VERSION "0.3.2"
 
 // Aşağıdaki sınırlar, kütüphaneyi eklemeden önce #define ile değiştirilebilir.
 #ifndef MAKERHEX_MAX_VALUES
@@ -39,7 +39,7 @@
 #define MAKERHEX_MAX_DESC 20        // Panele tanıtılan (etiketli) en fazla değişken
 #endif
 #ifndef MAKERHEX_BUFFER_SIZE
-#define MAKERHEX_BUFFER_SIZE 1024   // Bir mesajın en fazla boyutu (bayt)
+#define MAKERHEX_BUFFER_SIZE 2048   // Bir mesajın en fazla boyutu (bayt); sunucu sınırı 4096
 #endif
 // Eşleştirme sunucusu. Let's Encrypt sertifikasıyla sunulmalı (kütüphane yalnız ISRG köklerine güvenir).
 #ifndef MAKERHEX_PROVISION_HOST
