@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## Yayımlanmadı (0.3.2)
+
+- 8 yeni örnek: 014 SCD30 CO₂, 015 INMP441 ses seviyesi (yalnız ESP32/C3), 017 iki kanal zamanlayıcı, 019 termostat, 020 otomatik gece lambası, 021 OLED ekrana mesaj, 024 PN532 NFC kart okuma, 028 akıllı saksı (yeniden yazıldı: otomatik sulama, eşik ve süre panelden).
+- Ortak pin haritasına eklenenler: ikinci röle (ESP32 D25, C3 5, ESP8266 D6, Pico GP16), I2S mikrofon (ESP32 SCK D14 / WS D13 / SD D35; C3 0 / 21 / 20).
+- 000 boş şablonda ESP32-C3 analog pini 1 oldu (ortak harita).
+
 ## 0.3.1
 
 - **Mesaj sınırına takılmaz.** Sunucu cihaz başına "paket aralığında 1 mesaj, en fazla 5 birikir" kuralını uygular. Kart artık her mesajda (tanıtım, değer, komut sonrası durum) bir gönderim hakkı harcar; haklar paket aralığının %10 fazlasında dolar. İki mesaj arasında en az 1,5 sn bekler. 0.3.0'da 1 sn'lik pakette kart sınırın tam üstünde gönderiyordu ve WiFi takılınca biriken mesajlar reddediliyordu.

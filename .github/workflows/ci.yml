@@ -56,6 +56,13 @@ jobs:
               - examples/011_BH1750_Isik
               - examples/012_ToprakNemi
               - examples/013_PIR_Hareket
+              - examples/014_SCD30_CO2
+              - examples/015_INMP441_SesSeviyesi
+              - examples/017_IkiKanalZamanlayici
+              - examples/019_Termostat
+              - examples/020_OtomatikGeceLambasi
+              - examples/021_OLED_Mesaj
+              - examples/024_NFC_KartOkuma
               - examples/016_RoleIleLamba
               - examples/028_AkilliSaksi
               - examples/Ekstra_ElleBilgiYazarak
@@ -79,6 +86,12 @@ jobs:
               - examples/011_BH1750_Isik
               - examples/012_ToprakNemi
               - examples/013_PIR_Hareket
+              - examples/014_SCD30_CO2
+              - examples/017_IkiKanalZamanlayici
+              - examples/019_Termostat
+              - examples/020_OtomatikGeceLambasi
+              - examples/021_OLED_Mesaj
+              - examples/024_NFC_KartOkuma
               - examples/016_RoleIleLamba
               - examples/028_AkilliSaksi
               - examples/Ekstra_ElleBilgiYazarak
@@ -102,6 +115,12 @@ jobs:
               - examples/011_BH1750_Isik
               - examples/012_ToprakNemi
               - examples/013_PIR_Hareket
+              - examples/014_SCD30_CO2
+              - examples/017_IkiKanalZamanlayici
+              - examples/019_Termostat
+              - examples/020_OtomatikGeceLambasi
+              - examples/021_OLED_Mesaj
+              - examples/024_NFC_KartOkuma
               - examples/016_RoleIleLamba
               - examples/028_AkilliSaksi
               - examples/Ekstra_ElleBilgiYazarak
@@ -121,3 +140,8 @@ jobs:
             - name: OneWire
             - name: DallasTemperature
             - name: BH1750
+            - name: SparkFun SCD30 Arduino Library
+            - name: Adafruit GFX Library
+            - name: Adafruit SSD1306
+            - name: Adafruit BusIO
+            - name: Adafruit PN532

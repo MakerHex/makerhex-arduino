@@ -193,7 +193,8 @@
       for (unsigned long x : sent) {
         seed = seed * 1103515245UL + 12345UL;
         lat += (long)((seed >> 8) % 401) - 200;
-        if (lat < 0) lat = 0; if (lat > 2000) lat = 2000;
+        if (lat < 0) lat = 0;
+        if (lat > 2000) lat = 2000;
         unsigned long a = x + lat;
         if (stalls && a % 120000UL < 10000UL) a = a - a % 120000UL + 10000UL;   // her 2 dakikada 10 sn WiFi takılması: biriken mesajlar birden varır
         t.push_back(a);

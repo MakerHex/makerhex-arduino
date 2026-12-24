@@ -16,7 +16,7 @@
   const uint8_t ANALOG_PINI = A0;   const int ANALOG_EN_BUYUK = 1023;
   const uint8_t LED_PINI = LED_BUILTIN; const MakerHexRelay LED_YONU = MH_ACTIVE_LOW;
 #elif defined(CONFIG_IDF_TARGET_ESP32C3)
-  const uint8_t ANALOG_PINI = 2;    const int ANALOG_EN_BUYUK = 4095;
+  const uint8_t ANALOG_PINI = 1;    const int ANALOG_EN_BUYUK = 4095;
   const uint8_t LED_PINI = 8;       const MakerHexRelay LED_YONU = MH_ACTIVE_LOW;
 #elif defined(ARDUINO_ARCH_RP2040)
   const uint8_t ANALOG_PINI = 26;   const int ANALOG_EN_BUYUK = 1023;
