@@ -25,6 +25,7 @@
 //   IN1 (lamba) → ESP32 D26 · C3 7 · Pico GP15 (pin 20)
 //   IN2 (fan) → ESP32 D25 · C3 5 · Pico GP16 (pin 21)
 // Bağlantı (Buzzer):
+//   VCC → ESP32 3V3 · C3 3.3 · Pico 3V3(OUT) (pin 36)
 //   I/O → ESP32 D32 · C3 6 · Pico GP17 (pin 22)
 //   GND → ESP32 GND · C3 G · Pico GND (pin 38)
 //   PN532 ve OLED aynı dört kabloya bağlanır; breadboard üstünde çoğalt. PN532 anahtarları I2C konumunda olmalı (1. ON, 2. OFF).
