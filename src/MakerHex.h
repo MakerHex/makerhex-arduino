@@ -26,7 +26,7 @@
 
 #include <PubSubClient.h>
 
-#define MAKERHEX_VERSION "0.3.0"
+#define MAKERHEX_VERSION "0.3.1"
 
 // Aşağıdaki sınırlar, kütüphaneyi eklemeden önce #define ile değiştirilebilir.
 #ifndef MAKERHEX_MAX_VALUES
@@ -220,6 +220,9 @@ private:
   static void mqttCallback(char* topic, uint8_t* payload, unsigned int length);
   int publishData();
   bool publishMeta();
+  void spend(unsigned long now);
+  unsigned long rateMs() const;
+  unsigned long periodMs() const;
   size_t buildJson(char* out, size_t size, bool& overflow);
   size_t buildMeta(char* out, size_t size);
   static float parseCommand(const char* text);
@@ -287,6 +290,7 @@ private:
   bool _linkUp;
   bool _sendRequested;
   bool _metaSent;
+  bool _metaOnConnect;    // bağlanınca tanıtım bir kez, sonra değerler (aralarında en az MH_MIN_GAP_MS)
   uint8_t _tokens;
   uint8_t _authFails;
   int _resetPin;
@@ -301,6 +305,7 @@ private:
   unsigned long _claimRetryMs;
   unsigned long _lastTimeLog;
   unsigned long _lastSend;
+  unsigned long _lastPublish;   // herhangi bir mesajın son gönderimi (sunucu: cihaz başına saniyede 1 mesaj)
   unsigned long _lastRefill;
   unsigned long _restartAt;
   const char* _state;

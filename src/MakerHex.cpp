@@ -19,6 +19,9 @@ static const unsigned long MH_PORTAL_RETRY_MS = 300000;     // Kayıtlı bilgi v
 static const time_t MH_VALID_TIME = 1700000000;        // Saat alındı mı? (Kasım 2023 sonrası)
 // Sunucu cihaz başına kısa süreli 5 mesajlık esneklik tanır; güvenli tarafta kalmak için 3 kullanıyoruz.
 static const uint8_t MH_MAX_TOKENS = 3;
+// Sunucu cihaz başına saniyede 1 mesaj kabul ediyor; iki mesaj arasında en az bu kadar beklenir.
+static const unsigned long MH_MIN_GAP_MS = 1500;
+static const unsigned long MH_MIN_PERIOD_MS = 5000;
 
 MakerHex* MakerHex::_instance = nullptr;
 
@@ -49,7 +52,7 @@ MakerHex::MakerHex()
   _begun = _auto = false;
   _wifiWasUp = _wifiEverUp = false;
   _ntpStarted = _timeOk = _linkUp = false;
-  _sendRequested = _metaSent = false;
+  _sendRequested = _metaSent = _metaOnConnect = false;
   _tokens = MH_MAX_TOKENS;
   _authFails = 0;
   _resetPin = -1;
@@ -59,7 +62,7 @@ MakerHex::MakerHex()
   _mqttRetryMs = MH_MQTT_RETRY_MS;
   _lastClaimTry = 0;
   _claimRetryMs = 0;
-  _lastTimeLog = _lastSend = _lastRefill = 0;
+  _lastTimeLog = _lastSend = _lastRefill = _lastPublish = 0;
   _restartAt = 0;
   _state = "";
   _portalActive = false;
@@ -235,10 +238,14 @@ void MakerHex::loop() {
 
   if (_portalActive) { portalLoop(now); return; }
 
-  // Esneklik payını paket aralığında bir artır.
-  if (now - _lastRefill >= _intervalMs) {
-    _lastRefill = now;
-    if (_tokens < MH_MAX_TOKENS) _tokens++;
+  // Gönderim hakkı: sunucu cihaz başına "paket aralığında 1 mesaj, en fazla 5 birikir" kuralını uygular.
+  // Kart her mesajda (tanıtım, değer, komut sonrası durum) bir hak harcar; haklar paket aralığının
+  // %10 fazlasında bir dolar ve en fazla MH_MAX_TOKENS birikir. Böylece sunucunun sınırına hiç ulaşılmaz.
+  {
+    unsigned long rate = rateMs();
+    unsigned long refillMs = rate + rate / 10;
+    if (_tokens >= MH_MAX_TOKENS) _lastRefill = now;
+    else if (now - _lastRefill >= refillMs) { _lastRefill += refillMs; _tokens++; }
   }
 
   // 2) WiFi
@@ -310,23 +317,42 @@ void MakerHex::loop() {
   _mqtt.loop();
   if (!_mqtt.connected()) return;   // loop() sırasında kopmuş olabilir; bir sonraki turda güvenli duruma geçer
 
-  // 6) Gönderim: komut sonrası hemen (esneklik payıyla) veya paket aralığında.
+  // 6) Gönderim: komut sonrası hemen veya paket aralığında. Her mesaj bir hak harcar,
+  // her turda en fazla bir mesaj ve iki mesaj arasında en az MH_MIN_GAP_MS.
   now = millis();
-  if (!_metaSent && _tokens > 1) {   // bağlandıktan sonra yeni tanıtım eklendiyse
-    if (publishMeta()) _tokens--;
-    else _metaSent = true;           // gönderilemediyse her turda denemesin
+  if (_tokens == 0) return;
+  if (_lastPublish != 0 && now - _lastPublish < MH_MIN_GAP_MS) return;
+  if (_metaOnConnect || !_metaSent) {      // bağlanınca ya da sonradan yeni tanıtım eklendiyse
+    _metaOnConnect = false;
+    if (publishMeta()) { spend(now); return; }
+    _metaSent = true;                      // gönderilemediyse her turda denemesin
   }
-  if (_sendRequested && _tokens > 0) {
-    int r = publishData();
-    if (r != 0) {            // gönderildi ya da hata (hatada her turda tekrar denemesin)
-      _sendRequested = false;
-      _lastSend = now;
-      if (r > 0) _tokens--;
-    }                        // r == 0: henüz gönderilecek değer yok; ilk set() gelince gönderilir
-  } else if (_lastSend == 0 || now - _lastSend >= _intervalMs) {
-    if (publishData() != 0) _sendRequested = false;
-    _lastSend = now;         // değer olmasa da aralığı koru
-  }
+  bool due = _lastSend == 0 || now - _lastSend >= periodMs();
+  if (!_sendRequested && !due) return;
+  int r = publishData();
+  if (r > 0) spend(now);
+  if (r != 0) _sendRequested = false;      // r == 0: henüz değer yok; ilk set() gelince gönderilir
+  if (r != 0 || due) _lastSend = now;      // değer olmasa da aralığı koru
+}
+
+// Sunucunun bu cihaza izin verdiği aralık: kurulumda gelen paket aralığı, yoksa (elle modda) setInterval().
+unsigned long MakerHex::rateMs() const {
+  return _cfg.interval > 0 ? (unsigned long)_cfg.interval * 1000UL : _intervalMs;
+}
+
+// Düzenli gönderim aralığı. Kendiliğinden en az MH_MIN_PERIOD_MS: 1 sn'lik pakette her saniye
+// aynı değerleri göndermek gereksiz; olaylar (sendNow, komut) yine hemen gider.
+// setInterval() ile istenen aralık paketin izin verdiğinden kısa olamaz.
+unsigned long MakerHex::periodMs() const {
+  unsigned long rate = rateMs();
+  if (_intervalByUser) return _intervalMs > rate ? _intervalMs : rate;
+  return rate > MH_MIN_PERIOD_MS ? rate : MH_MIN_PERIOD_MS;
+}
+
+void MakerHex::spend(unsigned long now) {
+  if (_tokens >= MH_MAX_TOKENS) _lastRefill = now;   // dolum sayacı ilk harcamadan başlar
+  if (_tokens > 0) _tokens--;
+  _lastPublish = now ? now : 1;
 }
 
 void MakerHex::connectMqtt() {
@@ -352,8 +378,8 @@ void MakerHex::connectMqtt() {
     log("MakerHex'e baglandi.");
     setState("online");
     subscribeAll();
-    publishMeta();
-    _sendRequested = true;   // Bağlanınca tüm değerleri ve durumları hemen bildir
+    _metaOnConnect = true;   // Önce tanıtım, en az MH_MIN_GAP_MS sonra değerler
+    _sendRequested = true;   // Bağlanınca tüm değerleri ve durumları bildir
   } else {
     int st = _mqtt.state();
     char hint[120];

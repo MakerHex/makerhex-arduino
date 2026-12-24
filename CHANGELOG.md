@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 0.3.1
+
+- **Mesaj sınırına takılmaz.** Sunucu cihaz başına "paket aralığında 1 mesaj, en fazla 5 birikir" kuralını uygular. Kart artık her mesajda (tanıtım, değer, komut sonrası durum) bir gönderim hakkı harcar; haklar paket aralığının %10 fazlasında dolar. İki mesaj arasında en az 1,5 sn bekler. 0.3.0'da 1 sn'lik pakette kart sınırın tam üstünde gönderiyordu ve WiFi takılınca biriken mesajlar reddediliyordu.
+- **Düzenli gönderim en az 5 sn.** 1 sn'lik pakette aynı değerleri her saniye göndermek yerine 5 sn'de bir gönderir. Düğme, kapı, hareket gibi olaylar (`sendNow()`) ve komut sonrası durum yine hemen gider. Daha sık isteyen `mh.setInterval(1)` yazabilir; paketin izin verdiğinden sık olamaz.
+- Bağlanınca önce tanıtım, 1,5 sn sonra değerler gönderilir (önceden ikisi aynı anda gidiyordu).
+
 ## 0.3.0
 
 - 12 yeni örnek: 002 kart sağlığı, 003 LED parlaklığı, 004 buton sayacı, 005 dokunmatik anahtar, 006 kapı sensörü, 007 uzaktan zil, 009 AM2301, 010 DS18B20, 011 BH1750, 012 toprak nemi, 013 PIR, 016 röle.

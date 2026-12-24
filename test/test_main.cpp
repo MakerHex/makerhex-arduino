@@ -1,3 +1,4 @@
+#include <algorithm>
 // Bilgisayarda çalışan birim testleri (gerçek kart testi değildir).
 // Derleme: test/run_tests.sh
 #define private public
@@ -42,7 +43,7 @@ int main() {
     mh.set("sicaklik", 24.567f);
     mh.set("nem", (float)NAN);
     mh.set("nem", (float)NAN);
-    tick(mh, 300);
+    tick(mh, 2000);   // önce meta, en az 1,5 sn sonra veri (sunucu: saniyede 1 mesaj)
     CHECK(mh.connected(), "baglandi");
     CHECK(mh._mqtt.subs.size() == 1 && mh._mqtt.subs[0] == "kiraci/sera1/set/fan", "set/fan konusuna abone");
     CHECK(strstr(mh._clientId, "d_sera1_abc-246F28AABBCC") != nullptr, "client id = kullanici + MAC");
@@ -51,6 +52,9 @@ int main() {
     CHECK(lastPub(mh) == "{\"sicaklik\":24.57,\"fan_durum\":0}", "JSON: NaN yok, durum var -> " + lastPub(mh));
     size_t warn = 0, pos = 0; while ((pos = Serial.all.find("'nem' okunamadi", pos)) != std::string::npos) { warn++; pos++; }
     CHECK(warn == 1, "NaN uyarisi bir kez yazildi");
+
+    std::cout << "1b) Iki mesaj arasinda en az 1,5 sn\n";
+    CHECK(mh._mqtt.pubs.size() >= 2 && mh._mqtt.pubTimes[1] - mh._mqtt.pubTimes[0] >= 1500, "meta ile veri arasinda en az 1,5 sn");
 
     std::cout << "2) Paket araligi (30 sn)\n";
     size_t before = dataCount(mh);
@@ -63,8 +67,10 @@ int main() {
     before = dataCount(mh);
     mh._mqtt.inject("kiraci/sera1/set/fan", " 1\n");
     CHECK(g_pin[26] == LOW && mh.outputState("fan"), "fan ACIK (aktif-dusuk: pin LOW)");
-    tick(mh, 200);
+    tick(mh, 1600);   // son mesajdan 1,5 sn geçmeden ikinci mesaj gönderilmez
     CHECK(dataCount(mh) == before + 1 && lastPub(mh).find("\"fan_durum\":1") != std::string::npos, "durum hemen gonderildi");
+    { bool ok = true; auto& t = mh._mqtt.pubTimes; for (size_t i = 1; i < t.size(); i++) if (t[i] - t[i-1] < 1500) ok = false;
+      CHECK(ok, "hicbir iki mesaj arasi 1,5 sn'den kisa degil"); }
     mh._mqtt.inject("kiraci/sera1/set/fan", "off");
     CHECK(g_pin[26] == HIGH && !mh.outputState("fan"), "'off' ile KAPALI");
     mh._mqtt.inject("kiraci/sera1/set/fan", "abc");
@@ -124,7 +130,7 @@ int main() {
     mh.set("sayac", 42u);
     mh.set("uzun", 3000000000UL);
     mh.set("acik", true);
-    tick(mh, 300);
+    tick(mh, 2000);
     std::string j = lastPub(mh);
     CHECK(j.find("enlem") == std::string::npos, "0,0 konumu gonderilmedi");
     CHECK(j.find("\"durum\":\"kap\\\"i \\\\ acik\"") != std::string::npos, "metin JSON icin kacislandi -> " + j);

@@ -107,7 +107,7 @@ Bütün örneklerde aynı iş aynı pindedir; böylece örnekleri birleştirirke
 | `mh.begin(wifiAdi, wifiSifre, mqttKullanici, mqttSifre, topicOneki)` | Elle yol: bilgileri koda yazarsın (`Ekstra_ElleBilgiYazarak`). |
 | `mh.loop()` | `loop()` içinde her turda çağır. Uzun `delay()` kullanma. |
 | `mh.setExample("001-ilk-baglanti")` | Panel cihaz sayfasında hangi örnek olduğunu gösterir. |
-| `mh.setInterval(saniye)` | Gönderim aralığını elle ver. Verilmezse paketinin aralığı kullanılır. |
+| `mh.setInterval(saniye)` | Düzenli gönderim aralığını elle ver. Verilmezse paketinin aralığı kullanılır, en az 5 sn. Paketin izin verdiğinden kısa olamaz. Kütüphane mesaj sınırını kendisi gözetir; `sendNow()` çok sık çağrılsa da sınır aşılmaz. |
 | `mh.resetSettings()` | Kayıtlı bilgileri siler ve kartı yeniden başlatır. |
 | `mh.setResetButton(pin)` | Sıfırlama tuşu (varsayılan BOOT). `-1` kapatır. |
 

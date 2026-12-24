@@ -34,7 +34,7 @@
     Serial.all.clear();
     Serial.feed("MHX PING\n");
     g_millis += 10; mh.loop();
-    CHECK(Serial.all.find("MHX PONG makerhex-arduino/0.3.0 esp32 001-ilk-baglanti 24:6F:28:AA:BB:CC setup") != std::string::npos, "PING -> PONG");
+    CHECK(Serial.all.find("MHX PONG makerhex-arduino/0.3.1 esp32 001-ilk-baglanti 24:6F:28:AA:BB:CC setup") != std::string::npos, "PING -> PONG");
     Serial.feed("MHX CFG {\"s\":\"EvAgi\",\"p\":\"1234\",\"c\":\"MHX-7K2P-9QD4\"}\n");
     g_millis += 10; mh.loop();
     CHECK(Serial.all.find("MHX ERR WIFI_PASS") != std::string::npos, "kisa WiFi sifresi reddedildi");
@@ -82,14 +82,14 @@
     CHECK(mh.connected() && strcmp(mh._clientId, "d_sera_x1-246F28AABBCC") == 0, "MakerHex'e baglandi (sunucunun client id'si)");
     CHECK(Serial.all.find("MHX STATE claim") != std::string::npos && Serial.all.find("MHX STATE online") != std::string::npos, "durum satirlari: claim ... online");
     std::string m = lastMeta(mh);
-    CHECK(m.find("\"fw\":\"makerhex-arduino/0.3.0\"") != std::string::npos && m.find("\"example\":\"008-dht11\"") != std::string::npos, "meta: surum ve ornek");
+    CHECK(m.find("\"fw\":\"makerhex-arduino/0.3.1\"") != std::string::npos && m.find("\"example\":\"008-dht11\"") != std::string::npos, "meta: surum ve ornek");
     CHECK(m.find("{\"k\":\"sicaklik\",\"t\":\"num\",\"l\":\"S\xc4\xb1" "cakl\xc4\xb1k\",\"u\":\"\xc2\xb0" "C\",\"d\":1,\"min\":-10,\"max\":50}") != std::string::npos, "meta: sensor -> " + m);
     CHECK(m.find("{\"k\":\"led\",\"t\":\"bool\",\"l\":\"LED\",\"w\":1}") != std::string::npos, "meta: cikis yazilabilir");
     CHECK(m.find("{\"k\":\"led_durum\",\"t\":\"bool\",\"l\":\"LED durumu\",\"on\":\"A\xc3\xa7\xc4\xb1k\",\"off\":\"Kapal\xc4\xb1\"}") != std::string::npos, "meta: cikis durumu");
     CHECK(m.find("{\"k\":\"parlaklik\",\"t\":\"num\",\"l\":\"Parlakl\xc4\xb1k\",\"u\":\"%\",\"w\":1,\"min\":0,\"max\":100}") != std::string::npos, "meta: kaydirici");
     size_t metas = 0; for (auto& p : mh._mqtt.pubs) if (!isData(p)) metas++;
     mh.info("son", "Son kart");
-    tick(mh, 300);
+    tick(mh, 2000);
     size_t metas2 = 0; for (auto& p : mh._mqtt.pubs) if (!isData(p)) metas2++;
     CHECK(metas2 == metas + 1 && lastMeta(mh).find("\"k\":\"son\"") != std::string::npos, "sonradan eklenen tanitim tekrar gonderildi");
 
@@ -179,5 +179,70 @@
     tick(mh, 200);
     CHECK(Serial.all.find("MHX ERR MANUAL_MODE") != std::string::npos, "MANUAL_MODE hatasi");
     CHECK(Serial.all.find("MHX STATE") == std::string::npos, "elle modda durum satiri yazilmaz");
+    mh._mqtt.isConn = false;
+  }
+
+  std::cout << "20) Sunucu mesaj siniri asilmaz (jeton kovasi: 5 birikir, paket araliginda 1 dolar)\n";
+  {
+    // Sunucudaki deviceRateLimiter ile aynı hesap.
+    // Ağ gecikmesi 0-400 ms arasında değişir (sabit tohumlu), sunucu varış zamanını sayar.
+    auto drops = [](const std::vector<unsigned long>& sent, unsigned long iv, bool stalls) {
+      std::vector<unsigned long> t; unsigned long seed = 12345;
+      // Gecikme yavaşça değişir (WiFi uyku/yoğunluk): 0-2000 ms arasında rastgele yürüyüş.
+      long lat = 0;
+      for (unsigned long x : sent) {
+        seed = seed * 1103515245UL + 12345UL;
+        lat += (long)((seed >> 8) % 401) - 200;
+        if (lat < 0) lat = 0; if (lat > 2000) lat = 2000;
+        unsigned long a = x + lat;
+        if (stalls && a % 120000UL < 10000UL) a = a - a % 120000UL + 10000UL;   // her 2 dakikada 10 sn WiFi takılması: biriken mesajlar birden varır
+        t.push_back(a);
+      }
+      std::sort(t.begin(), t.end());
+      int tokens = 5, d = 0; unsigned long refillAt = t.empty() ? 0 : t[0];
+      for (unsigned long now : t) {
+        unsigned long refill = (now - refillAt) / iv;
+        if (refill > 0) { tokens = std::min(5, tokens + (int)refill); refillAt = tokens >= 5 ? now : refillAt + refill * iv; }
+        if (tokens < 1) { d++; continue; }
+        tokens--;
+      }
+      return d;
+    };
+    for (int sec : {1, 5, 30}) {
+      for (int sahne = 0; sahne < 2; sahne++) {
+        // sahne 0: 10 dk boyunca her 700 ms'de komut + sendNow (aşırı kullanım), takılma yok
+        // sahne 1: normal kullanım (iki kez 20 sn düğmeye basma), her 2 dakikada 10 sn WiFi takılması
+        MakerHex mh;
+        mh.output("led", 2);
+        mh.begin("ag", "sifre", "u", "p", "k/c");
+        mh._cfg.interval = sec;           // sunucudan gelen paket aralığı
+        mh.set("deger", 1.0f);
+        tick(mh, 2000);
+        for (int i = 0; i < 600000 / 700; i++) {
+          bool bas = sahne == 0 || (i % 400) < 28;
+          if (bas) { mh._mqtt.inject("k/c/set/led", (i & 1) ? "1" : "0"); mh.sendNow(); }
+          tick(mh, 700);
+        }
+        int d = drops(mh._mqtt.pubTimes, (unsigned long)sec * 1000UL, sahne == 1);
+        CHECK(d == 0, std::string(sahne ? "normal + WiFi takilmasi" : "asiri kullanim") + ", paket " + std::to_string(sec) + " sn: ret yok (" + std::to_string(mh._mqtt.pubs.size()) + " mesaj, " + std::to_string(d) + " ret)");
+        mh._mqtt.isConn = false;
+      }
+    }
+  }
+
+  std::cout << "21) 1 sn'lik pakette duzenli gonderim 5 sn (olaylar yine hemen)\n";
+  {
+    MakerHex mh;
+    mh.begin("ag", "sifre", "u", "p", "k/c");
+    mh._cfg.interval = 1;             // sunucudan gelen paket aralığı
+    mh.set("deger", 1.0f);
+    tick(mh, 3000);
+    size_t n0 = mh._mqtt.pubs.size();
+    tick(mh, 60000);
+    size_t n = mh._mqtt.pubs.size() - n0;
+    CHECK(n >= 11 && n <= 13, "60 sn'de ~12 duzenli mesaj (" + std::to_string(n) + ")");
+    mh.sendNow();
+    tick(mh, 200);
+    CHECK(mh._mqtt.pubs.size() - n0 == n + 1, "sendNow hemen gonderildi");
     mh._mqtt.isConn = false;
   }
