@@ -120,7 +120,8 @@ Bütün örneklerde aynı iş aynı pindedir; böylece örnekleri birleştirirke
 | `mh.info("kart", "Son okunan kart")` | Metin kartı |
 | `mh.output("led", pin, MH_ACTIVE_HIGH, "led_durum", "LED")` | Anahtar + durum lambası; pin kütüphanece sürülür |
 | `mh.slider("parlaklik", "Parlaklık", 0, 100, fonksiyon)` | Kaydırıcı |
-| `mh.button("zil", "Zil çal", fonksiyon)` | Düğme / anahtar (1/0) |
+| `mh.button("zil", "Zil çal", fonksiyon)` | Basmalı düğme: her basışta 1 gelir |
+| `mh.toggle("fan", "Fan", fonksiyon, "Açık", "Kapalı")` | Aç/kapa anahtarı: 1 ya da 0 gelir; konumu `mh.set("fan", durum)` ile göster |
 | `mh.textInput("mesaj", "Ekran mesajı", fonksiyon)` | Metin gönderme kutusu |
 
 Fonksiyon biçimi: `void f(const char* ad, const char* metin, float sayi)`. Tanıtılmayan değişkenler de gönderilir; panel onları sade değer kartı olarak ekler.

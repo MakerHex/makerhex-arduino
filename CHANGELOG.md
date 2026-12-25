@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 0.3.3
+
+- **Yeni: `mh.toggle(anahtar, etiket, işleyici, açıkYazısı, kapalıYazısı)`** panelde aç/kapa anahtarı. Konumunu göstermek için `mh.set(anahtar, durum)` yaz.
+- **`mh.button()` artık basmalı düğme olarak tanıtılır** (tanıtım mesajında `"m":1`). Panel bunu her basışta 1 gönderen bir düğme olarak çizer; önceden aç/kapa anahtarı gibi görünüyordu.
+- Örnekler buna göre: kanal, LED, termostat, otomatik mod, sesli uyarı, elle fan/aydınlatma ve salon lambası `toggle` oldu; aynı bilgiyi tekrarlayan "… durumu" göstergeleri kaldırıldı. Sıfırla, zil, kaydet, sil, sula, kur/çöz, kapıyı aç `button` olarak kaldı.
+
 ## 0.3.2
 
 - **Mesaj tamponu 2048 bayt** (önceden 1024). Çok değişkenli örneklerde (13–14 değişken) tanıtım mesajı 1024 bayta sığmıyor, son değişkenler panele gelmiyordu. Sunucu sınırı 4096 bayt.

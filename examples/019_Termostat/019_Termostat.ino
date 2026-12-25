@@ -65,7 +65,7 @@ void hedefKomut(const char* anahtar, const char* metin, float sayi) {
 void termostatKomut(const char* anahtar, const char* metin, float sayi) {
   if (isnan(sayi)) return;
   termostatAcik = sayi != 0;
-  mh.set("termostat_durum", termostatAcik);
+  mh.set("termostat", termostatAcik);
   if (!termostatAcik) isiticiYaz(false);
 }
 
@@ -82,13 +82,12 @@ void setup() {
   mh.setExample("019-termostat");
   mh.sensor("sicaklik", "Sıcaklık", "°C", 1, 0, 40);
   mh.slider("hedef", "Hedef sıcaklık", 10, 35, hedefKomut, "°C");
-  mh.button("termostat", "Termostat", termostatKomut);
-  mh.status("termostat_durum", "Termostat durumu", "Açık", "Kapalı");
+  mh.toggle("termostat", "Termostat", termostatKomut, "Açık", "Kapalı");
   mh.status("isitici", "Isıtıcı", "Çalışıyor", "Durdu");
   mh.onSafeState(guvenliDurum);
   mh.begin();
   mh.set("hedef", hedef, 1);
-  mh.set("termostat_durum", termostatAcik);
+  mh.set("termostat", termostatAcik);
   mh.set("isitici", false);
 }
 

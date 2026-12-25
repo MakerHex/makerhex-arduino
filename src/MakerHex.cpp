@@ -491,6 +491,7 @@ size_t MakerHex::buildMeta(char* out, size_t size) {
     if (d.label[0]) { mhJsonEscape(esc, sizeof(esc), d.label); ip += snprintf(item + ip, sizeof(item) - ip, ",\"l\":\"%s\"", esc); }
     if (d.unit[0])  { mhJsonEscape(esc, sizeof(esc), d.unit);  ip += snprintf(item + ip, sizeof(item) - ip, ",\"u\":\"%s\"", esc); }
     if (d.writable) ip += snprintf(item + ip, sizeof(item) - ip, ",\"w\":1");
+    if (d.momentary) ip += snprintf(item + ip, sizeof(item) - ip, ",\"m\":1");
     if (d.decimals != 255) ip += snprintf(item + ip, sizeof(item) - ip, ",\"d\":%u", d.decimals);
     if (!isnan(d.minValue)) { char n[24]; mhFormatNumber(n, sizeof(n), d.minValue); ip += snprintf(item + ip, sizeof(item) - ip, ",\"min\":%s", n); }
     if (!isnan(d.maxValue)) { char n[24]; mhFormatNumber(n, sizeof(n), d.maxValue); ip += snprintf(item + ip, sizeof(item) - ip, ",\"max\":%s", n); }
@@ -753,7 +754,19 @@ bool MakerHex::textInput(const char* key, const char* label, MakerHexCommandHand
 
 bool MakerHex::button(const char* key, const char* label, MakerHexCommandHandler handler) {
   if (!onCommand(key, handler)) return false;
-  describe(key, label, DT_BOOL, true);
+  Desc* d = describe(key, label, DT_BOOL, true);
+  if (d) d->momentary = true;
+  return true;
+}
+
+bool MakerHex::toggle(const char* key, const char* label, MakerHexCommandHandler handler,
+                      const char* onText, const char* offText) {
+  if (!onCommand(key, handler)) return false;
+  Desc* d = describe(key, label, DT_BOOL, true);
+  if (!d) return true;
+  d->momentary = false;
+  if (onText) mhCopyUtf8(d->onText, sizeof(d->onText), onText);
+  if (offText) mhCopyUtf8(d->offText, sizeof(d->offText), offText);
   return true;
 }
 

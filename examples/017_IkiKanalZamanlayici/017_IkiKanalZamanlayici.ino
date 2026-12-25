@@ -48,8 +48,8 @@ struct Kanal {
   unsigned long acilis;
 };
 Kanal kanallar[2] = {
-  {"kanal1", "kanal1_durum", "kanal1_kalan", KANAL1_PINI, false, 0, 0},
-  {"kanal2", "kanal2_durum", "kanal2_kalan", KANAL2_PINI, false, 0, 0},
+  {"kanal1", "kanal1", "kanal1_kalan", KANAL1_PINI, false, 0, 0},   // anahtar kendi konumunu gösterir
+  {"kanal2", "kanal2", "kanal2_kalan", KANAL2_PINI, false, 0, 0},
 };
 
 void roleYaz(Kanal& k, bool ac) {
@@ -88,13 +88,11 @@ void setup() {
   for (Kanal& k : kanallar) { pinMode(k.pin, OUTPUT); }
   hepsiniKapat();
   mh.setExample("017-iki-kanal-zamanlayici");
-  mh.button("kanal1", "Kanal 1", anahtarKomut);
+  mh.toggle("kanal1", "Kanal 1", anahtarKomut, "Açık", "Kapalı");
   mh.slider("kanal1_sure", "Kanal 1 süresi", 0, 120, sureKomut, "dk");
-  mh.status("kanal1_durum", "Kanal 1 durumu", "Açık", "Kapalı");
   mh.sensor("kanal1_kalan", "Kanal 1 kalan", "dk", 0, 0, 120);
-  mh.button("kanal2", "Kanal 2", anahtarKomut);
+  mh.toggle("kanal2", "Kanal 2", anahtarKomut, "Açık", "Kapalı");
   mh.slider("kanal2_sure", "Kanal 2 süresi", 0, 120, sureKomut, "dk");
-  mh.status("kanal2_durum", "Kanal 2 durumu", "Açık", "Kapalı");
   mh.sensor("kanal2_kalan", "Kanal 2 kalan", "dk", 0, 0, 120);
   mh.onSafeState(hepsiniKapat);         // Bağlantı koparsa iki röle de bırakır
   mh.begin();

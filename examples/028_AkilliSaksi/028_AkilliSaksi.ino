@@ -67,7 +67,7 @@ void pompaYaz(bool ac) {
   mh.sendNow();
 }
 
-void otomatikKomut(const char* a, const char* m, float s) { if (!isnan(s)) { otomatik = s != 0; mh.set("otomatik_durum", otomatik); } }
+void otomatikKomut(const char* a, const char* m, float s) { if (!isnan(s)) { otomatik = s != 0; mh.set("otomatik", otomatik); } }
 void sulaKomut(const char* a, const char* m, float s)     { if (s == 1) pompaYaz(true); }
 void esikKomut(const char* a, const char* m, float s)     { if (!isnan(s)) esik = (int)s; }
 void sureKomut(const char* a, const char* m, float s)     { if (!isnan(s)) sureSn = (int)s; }
@@ -87,8 +87,7 @@ void setup() {
   mh.sensor("toprak_nemi", "Toprak nemi", "%", 0, 0, 100);
   mh.sensor("ham_deger", "Ham değer", nullptr, 0);
   mh.status("pompa_durum", "Pompa", "Çalışıyor", "Durdu");
-  mh.button("otomatik", "Otomatik sulama", otomatikKomut);
-  mh.status("otomatik_durum", "Otomatik sulama durumu", "Açık", "Kapalı");
+  mh.toggle("otomatik", "Otomatik sulama", otomatikKomut, "Açık", "Kapalı");
   mh.button("sula", "Şimdi sula", sulaKomut);
   mh.slider("esik", "Sulama eşiği", 10, 80, esikKomut, "%");
   mh.slider("sure", "Pompa süresi", 2, 30, sureKomut, "sn");
@@ -96,7 +95,7 @@ void setup() {
   mh.onSafeState(guvenliDurum);
   mh.begin();
   mh.set("pompa_durum", false);
-  mh.set("otomatik_durum", otomatik);
+  mh.set("otomatik", otomatik);
   mh.set("esik", esik);
   mh.set("sure", sureSn);
   mh.set("sulama_sayisi", sulamaSayisi);

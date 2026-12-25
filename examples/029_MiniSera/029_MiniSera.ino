@@ -80,10 +80,10 @@ int toprak = -1;
 unsigned long sonOkuma = 0;
 
 void roleYaz(uint8_t pin, bool ac) { digitalWrite(pin, (ac != ROLE_TERS) ? HIGH : LOW); }
-void fanYaz(bool ac)   { if (ac == fan) return; fan = ac; roleYaz(FAN_PINI, ac); mh.set("fan_durum", ac); mh.sendNow(); }
-void isikYaz(bool ac)  { if (ac == aydinlatma) return; aydinlatma = ac; roleYaz(ISIK_PINI, ac); mh.set("isik_durum", ac); mh.sendNow(); }
+void fanYaz(bool ac)   { if (ac == fan) return; fan = ac; roleYaz(FAN_PINI, ac); mh.set("fan_durum", ac); mh.set("fan", ac); mh.sendNow(); }
+void isikYaz(bool ac)  { if (ac == aydinlatma) return; aydinlatma = ac; roleYaz(ISIK_PINI, ac); mh.set("isik_durum", ac); mh.set("aydinlatma", ac); mh.sendNow(); }
 
-void otomatikKomut(const char* a, const char* m, float s) { if (!isnan(s)) { otomatik = s != 0; mh.set("otomatik_durum", otomatik); } }
+void otomatikKomut(const char* a, const char* m, float s) { if (!isnan(s)) { otomatik = s != 0; mh.set("otomatik", otomatik); } }
 void fanKomut(const char* a, const char* m, float s)      { if (!isnan(s) && !otomatik) fanYaz(s != 0); }
 void isikKomut(const char* a, const char* m, float s)     { if (!isnan(s) && !otomatik) isikYaz(s != 0); }
 void fanSicaklikKomut(const char* a, const char* m, float s) { if (!isnan(s)) fanSicaklik = s; }
@@ -121,16 +121,16 @@ void setup() {
   mh.sensor("isik", "Işık", "lx", 0, 0, 20000);
   mh.status("fan_durum", "Fan", "Çalışıyor", "Durdu");
   mh.status("isik_durum", "Aydınlatma", "Yanık", "Sönük");
-  mh.button("otomatik", "Otomatik mod", otomatikKomut);
-  mh.status("otomatik_durum", "Otomatik mod durumu", "Açık", "Kapalı");
-  mh.button("fan", "Elle fan", fanKomut);
-  mh.button("aydinlatma", "Elle aydınlatma", isikKomut);
+  mh.toggle("otomatik", "Otomatik mod", otomatikKomut, "Açık", "Kapalı");
+  mh.toggle("fan", "Elle fan (otomatik kapalıyken)", fanKomut, "Açık", "Kapalı");
+  mh.toggle("aydinlatma", "Elle aydınlatma (otomatik kapalıyken)", isikKomut, "Açık", "Kapalı");
   mh.slider("fan_sicaklik", "Fan sıcaklığı", 15, 40, fanSicaklikKomut, "°C");
   mh.slider("karanlik", "Karanlık eşiği", 10, 5000, karanlikKomut, "lx");
   mh.onSafeState(guvenliDurum);
   mh.begin();
   mh.set("fan_durum", false); mh.set("isik_durum", false);
-  mh.set("otomatik_durum", otomatik);
+  mh.set("fan", false); mh.set("aydinlatma", false);
+  mh.set("otomatik", otomatik);
   mh.set("fan_sicaklik", fanSicaklik, 0);
   mh.set("karanlik", karanlik, 0);
 }

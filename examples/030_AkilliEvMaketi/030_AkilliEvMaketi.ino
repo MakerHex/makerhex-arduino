@@ -107,7 +107,7 @@ void alarmYaz(Alarm a) {
   mh.sendNow();
 }
 
-void lambaYaz(bool ac) { lamba = ac; roleYaz(LAMBA_PINI, ac); mh.set("lamba_durum", ac); mh.sendNow(); }
+void lambaYaz(bool ac) { lamba = ac; roleYaz(LAMBA_PINI, ac); mh.set("lamba", ac); mh.sendNow(); }
 void fanYaz(bool ac)   { if (ac == fan) return; fan = ac; roleYaz(FAN_PINI, ac); mh.set("fan_durum", ac); mh.sendNow(); }
 
 void kurKomut(const char* a, const char* m, float s)   { if (s == 1 && durum == COZULU) { alarmYaz(KURULUYOR); olay("Alarm panelden kuruldu"); } }
@@ -170,8 +170,7 @@ void setup() {
   mh.button("coz", "Alarmı çöz", cozKomut);
   mh.status("kapi", "Kapı", "Açık", "Kapalı");
   mh.status("hareket", "Hareket", "Var", "Yok");
-  mh.button("lamba", "Salon lambası", lambaKomut);
-  mh.status("lamba_durum", "Lamba durumu", "Yanık", "Sönük");
+  mh.toggle("lamba", "Salon lambası", lambaKomut, "Yanık", "Sönük");
   mh.status("fan_durum", "Fan", "Çalışıyor", "Durdu");
   mh.slider("fan_sicaklik", "Fan sıcaklığı", 18, 40, fanSicaklikKomut, "°C");
   mh.sensor("sicaklik", "Sıcaklık", "°C", 1, 0, 50);
@@ -181,7 +180,7 @@ void setup() {
   mh.onSafeState(guvenliDurum);
   mh.begin();
   alarmYaz(COZULU);
-  mh.set("lamba_durum", false); mh.set("fan_durum", false);
+  mh.set("lamba", false); mh.set("fan_durum", false);
   mh.set("fan_sicaklik", fanSicaklik, 0);
   mh.set("olay", nfcVar ? "Ev sahibinin kartını okut" : "NFC okuyucu yok");
 }

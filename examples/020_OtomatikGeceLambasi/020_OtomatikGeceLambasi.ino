@@ -65,10 +65,11 @@ void lambaYaz(bool ac) {
   lamba = ac;
   digitalWrite(ROLE_PINI, (ac != ROLE_TERS) ? HIGH : LOW);
   mh.set("lamba_durum", ac);
+  mh.set("lamba", ac);
   mh.sendNow();
 }
 
-void otomatikKomut(const char* a, const char* m, float s) { if (!isnan(s)) { otomatik = s != 0; mh.set("otomatik_durum", otomatik); if (otomatik) lambaYaz(false); } }
+void otomatikKomut(const char* a, const char* m, float s) { if (!isnan(s)) { otomatik = s != 0; mh.set("otomatik", otomatik); if (otomatik) lambaYaz(false); } }
 void lambaKomut(const char* a, const char* m, float s)    { if (!isnan(s) && !otomatik) lambaYaz(s != 0); }
 void esikKomut(const char* a, const char* m, float s)     { if (!isnan(s)) esik = s; }
 void sureKomut(const char* a, const char* m, float s)     { if (!isnan(s)) sureSn = (int)s; }
@@ -86,15 +87,15 @@ void setup() {
   mh.sensor("isik", "Işık", "lx", 0, 0, 1000);
   mh.status("hareket", "Hareket", "Var", "Yok");
   mh.status("lamba_durum", "Lamba", "Yanık", "Sönük");
-  mh.button("otomatik", "Otomatik mod", otomatikKomut);
-  mh.status("otomatik_durum", "Otomatik mod durumu", "Açık", "Kapalı");
-  mh.button("lamba", "Elle lamba", lambaKomut);
+  mh.toggle("otomatik", "Otomatik mod", otomatikKomut, "Açık", "Kapalı");
+  mh.toggle("lamba", "Elle lamba (otomatik kapalıyken)", lambaKomut, "Yanık", "Sönük");
   mh.slider("esik", "Karanlık eşiği", 5, 500, esikKomut, "lx");
   mh.slider("sure", "Yanma süresi", 10, 300, sureKomut, "sn");
   mh.onSafeState(guvenliDurum);
   mh.begin();
   mh.set("lamba_durum", false);
-  mh.set("otomatik_durum", otomatik);
+  mh.set("lamba", false);
+  mh.set("otomatik", otomatik);
   mh.set("esik", esik, 0);
   mh.set("sure", sureSn);
 }

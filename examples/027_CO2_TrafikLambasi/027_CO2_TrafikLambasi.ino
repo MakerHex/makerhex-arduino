@@ -74,7 +74,7 @@ void lambalar(int r) {
 
 void sariKomut(const char* a, const char* m, float s)    { if (!isnan(s)) sariSinir = (int)s; }
 void kirmiziKomut(const char* a, const char* m, float s) { if (!isnan(s)) kirmiziSinir = (int)s; }
-void sesKomut(const char* a, const char* m, float s)     { if (!isnan(s)) { sesAcik = s != 0; mh.set("ses_durum", sesAcik); if (!sesAcik) bipSayisi = 0; } }
+void sesKomut(const char* a, const char* m, float s)     { if (!isnan(s)) { sesAcik = s != 0; mh.set("ses", sesAcik); if (!sesAcik) bipSayisi = 0; } }
 
 void setup() {
   Serial.begin(115200);
@@ -91,14 +91,13 @@ void setup() {
   mh.info("isik", "Işık");
   mh.slider("sari_sinir", "Sarı sınır", 600, 1500, sariKomut, "ppm");
   mh.slider("kirmizi_sinir", "Kırmızı sınır", 800, 2500, kirmiziKomut, "ppm");
-  mh.button("ses", "Sesli uyarı", sesKomut);
-  mh.status("ses_durum", "Sesli uyarı durumu", "Açık", "Kapalı");
+  mh.toggle("ses", "Sesli uyarı", sesKomut, "Açık", "Kapalı");
   mh.sensor("sicaklik", "Sıcaklık", "°C", 1, 0, 50);
   mh.sensor("nem", "Nem", "%", 0, 0, 100);
   mh.begin();
   mh.set("sari_sinir", sariSinir);
   mh.set("kirmizi_sinir", kirmiziSinir);
-  mh.set("ses_durum", sesAcik);
+  mh.set("ses", sesAcik);
 }
 
 void loop() {

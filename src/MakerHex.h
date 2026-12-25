@@ -26,7 +26,7 @@
 
 #include <PubSubClient.h>
 
-#define MAKERHEX_VERSION "0.3.2"
+#define MAKERHEX_VERSION "0.3.3"
 
 // Aşağıdaki sınırlar, kütüphaneyi eklemeden önce #define ile değiştirilebilir.
 #ifndef MAKERHEX_MAX_VALUES
@@ -156,8 +156,12 @@ public:
               MakerHexCommandHandler handler, const char* unit = nullptr);
   // Panelden metin al: ör. mh.textInput("mesaj", "Ekran mesajı", mesajGeldi);
   bool textInput(const char* key, const char* label, MakerHexCommandHandler handler);
-  // Panelden düğme / anahtar komutu al (1/0): ör. mh.button("zil", "Zil çal", zilCal);
+  // Panelde basmalı düğme (her basışta 1 gelir): ör. mh.button("zil", "Zil çal", zilCal);
   bool button(const char* key, const char* label, MakerHexCommandHandler handler);
+  // Panelde aç/kapa anahtarı (1/0 gelir). Anahtarın konumunu göstermek için mh.set(key, durum) yaz.
+  // ör. mh.toggle("fan", "Fan", fanKomut, "Açık", "Kapalı");
+  bool toggle(const char* key, const char* label, MakerHexCommandHandler handler,
+              const char* onText = nullptr, const char* offText = nullptr);
   // Panelden gelen bir değeri kendin işle (tanıtım yapmadan).
   bool onCommand(const char* key, MakerHexCommandHandler handler);
   // Bağlantı koptuğunda çağrılacak kendi fonksiyonun.
@@ -198,6 +202,7 @@ private:
     uint8_t type;
     uint8_t decimals;
     bool writable;
+    bool momentary;
     bool used;
   };
 

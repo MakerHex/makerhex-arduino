@@ -51,12 +51,14 @@ void ledKomut(const char* anahtar, const char* metin, float sayi) {
   if (i < 0 || i > 3) return;
   if (sayi != 0) ledler |= (1 << i); else ledler &= ~(1 << i);
   yaz();
-  char ad[12]; snprintf(ad, sizeof(ad), "led%d_durum", i + 1);
-  mh.set(ad, sayi != 0);
+  mh.set(anahtar, sayi != 0);            // Anahtar kendi konumunu gösterir
   mh.sendNow();
 }
 
-void hepsiniKapat() { ledler = 0; yaz(); }
+void hepsiniKapat() {
+  ledler = 0; yaz();
+  for (int i = 1; i <= 4; i++) { char ad[6]; snprintf(ad, sizeof(ad), "led%d", i); mh.set(ad, false); }
+}
 
 void setup() {
   Serial.begin(115200);
@@ -65,11 +67,9 @@ void setup() {
   if (!modulVar) Serial.println("PCF8574 bulunamadı: SDA, SCL, 3V3 ve MODUL_ADRESI'ni kontrol et.");
   mh.setExample("018-pcf8574-8-kanal");
   for (int i = 1; i <= 4; i++) {
-    static char ad[4][8], durum[4][12], etiket[4][8], detiket[4][16], dug[4][10], dugEtiket[4][10];
+    static char ad[4][8], etiket[4][8], dug[4][10], dugEtiket[4][10];
     snprintf(ad[i-1], 8, "led%d", i);              snprintf(etiket[i-1], 8, "LED %d", i);
-    snprintf(durum[i-1], 12, "led%d_durum", i);    snprintf(detiket[i-1], 16, "LED %d durumu", i);
-    mh.button(ad[i-1], etiket[i-1], ledKomut);
-    mh.status(durum[i-1], detiket[i-1], "Yanık", "Sönük");
+    mh.toggle(ad[i-1], etiket[i-1], ledKomut, "Yanık", "Sönük");
     snprintf(dug[i-1], 10, "dugme%d", i);          snprintf(dugEtiket[i-1], 10, "Düğme %d", i);
     mh.status(dug[i-1], dugEtiket[i-1], "Basılı", "Bırakıldı");
   }
