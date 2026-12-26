@@ -3,17 +3,17 @@
 // Ek kütüphane: "Adafruit GC9A01A" + "Adafruit GFX Library" + "DHT sensor library" + "Adafruit Unified Sensor"
 //
 // Bağlantı (GC9A01 ekran):
-//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
-//   SCL → ESP32 D18 · C3 6 · ESP8266 D5 · Pico GP10 (pin 14)
-//   SDA → ESP32 D23 · C3 7 · ESP8266 D7 · Pico GP11 (pin 15)
-//   CS → ESP32 D5 · C3 10 · ESP8266 D8 · Pico GP9 (pin 12)
-//   DC → ESP32 D17 · C3 3 · ESP8266 D0 · Pico GP8 (pin 11)
-//   RST → ESP32 D16 · C3 5 · ESP8266 3V · Pico GP7 (pin 10)
+//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
+//   SCL → ESP32 D18 · C3 6 · ESP8266 D5 · Pico GP10 (pin 14) · S3 12
+//   SDA → ESP32 D23 · C3 7 · ESP8266 D7 · Pico GP11 (pin 15) · S3 11
+//   CS → ESP32 D5 · C3 10 · ESP8266 D8 · Pico GP9 (pin 12) · S3 10
+//   DC → ESP32 D17 · C3 3 · ESP8266 D0 · Pico GP8 (pin 11) · S3 13
+//   RST → ESP32 D16 · C3 5 · ESP8266 3V · Pico GP7 (pin 10) · S3 14
 // Bağlantı (DHT11):
-//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36)
-//   DATA → ESP32 D4 · C3 4 · ESP8266 D2 · Pico GP4 (pin 6)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
+//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   DATA → ESP32 D4 · C3 4 · ESP8266 D2 · Pico GP4 (pin 6) · S3 4
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 //   Ekranın SCL ve SDA pinleri burada I2C değil SPI'dir (saat ve veri); kart üstündeki I2C pinlerine bağlama.
 //
 // KURULUM (bir kez, kod yazmadan):
@@ -48,6 +48,13 @@
   #define EKRAN_DC 8              // GP8 (pin 11)
   #define EKRAN_RST 7             // GP7 (pin 10)
   #define DHT_PINI 4              // GP4 (pin 6)
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
+  #define EKRAN_SCK 12            // 12
+  #define EKRAN_MOSI 11           // 11
+  #define EKRAN_CS 10             // 10
+  #define EKRAN_DC 13             // 13
+  #define EKRAN_RST 14            // 14
+  #define DHT_PINI 4              // 4
 #else                            // ESP32 (WROOM)
   #define EKRAN_SCK 18            // D18
   #define EKRAN_MOSI 23           // D23

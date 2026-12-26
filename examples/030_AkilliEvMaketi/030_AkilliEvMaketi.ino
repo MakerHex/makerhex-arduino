@@ -4,30 +4,30 @@
 // Bu bir eğitim maketidir; gerçek bir evi korumak için kullanma.
 //
 // Bağlantı (PIR):
-//   VCC → ESP32 VIN · C3 5V · Pico VBUS (pin 40)
-//   OUT → ESP32 D27 · C3 3 · Pico GP14 (pin 19)
-//   GND → ESP32 GND · C3 G · Pico GND (pin 38)
+//   VCC → ESP32 VIN · C3 5V · Pico VBUS (pin 40) · S3 5V
+//   OUT → ESP32 D27 · C3 3 · Pico GP14 (pin 19) · S3 5
+//   GND → ESP32 GND · C3 G · Pico GND (pin 38) · S3 GND
 // Bağlantı (Kapı anahtarı):
-//   Uç 1 → ESP32 D33 · C3 10 · Pico GP18 (pin 24)
-//   Uç 2 → ESP32 GND · C3 G · Pico GND (pin 38)
+//   Uç 1 → ESP32 D33 · C3 10 · Pico GP18 (pin 24) · S3 17
+//   Uç 2 → ESP32 GND · C3 G · Pico GND (pin 38) · S3 GND
 // Bağlantı (DHT11):
-//   VCC → ESP32 3V3 · C3 3.3 · Pico 3V3(OUT) (pin 36)
-//   DATA → ESP32 D4 · C3 4 · Pico GP13 (pin 17)
-//   GND → ESP32 GND · C3 G · Pico GND (pin 38)
+//   VCC → ESP32 3V3 · C3 3.3 · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   DATA → ESP32 D4 · C3 4 · Pico GP13 (pin 17) · S3 4
+//   GND → ESP32 GND · C3 G · Pico GND (pin 38) · S3 GND
 // Bağlantı (PN532 + OLED):
-//   VCC → ESP32 3V3 · C3 3.3 · Pico 3V3(OUT) (pin 36)
-//   GND → ESP32 GND · C3 G · Pico GND (pin 38)
-//   SDA → ESP32 D21 · C3 8 · Pico GP4 (pin 6)
-//   SCL → ESP32 D22 · C3 9 · Pico GP5 (pin 7)
+//   VCC → ESP32 3V3 · C3 3.3 · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   GND → ESP32 GND · C3 G · Pico GND (pin 38) · S3 GND
+//   SDA → ESP32 D21 · C3 8 · Pico GP4 (pin 6) · S3 8
+//   SCL → ESP32 D22 · C3 9 · Pico GP5 (pin 7) · S3 9
 // Bağlantı (2'li röle):
-//   VCC → ESP32 VIN · C3 5V · Pico VBUS (pin 40)
-//   GND → ESP32 GND · C3 G · Pico GND (pin 38)
-//   IN1 (lamba) → ESP32 D26 · C3 7 · Pico GP15 (pin 20)
-//   IN2 (fan) → ESP32 D25 · C3 5 · Pico GP16 (pin 21)
+//   VCC → ESP32 VIN · C3 5V · Pico VBUS (pin 40) · S3 5V
+//   GND → ESP32 GND · C3 G · Pico GND (pin 38) · S3 GND
+//   IN1 (lamba) → ESP32 D26 · C3 7 · Pico GP15 (pin 20) · S3 15
+//   IN2 (fan) → ESP32 D25 · C3 5 · Pico GP16 (pin 21) · S3 6
 // Bağlantı (Buzzer):
-//   VCC → ESP32 3V3 · C3 3.3 · Pico 3V3(OUT) (pin 36)
-//   I/O → ESP32 D32 · C3 6 · Pico GP17 (pin 22)
-//   GND → ESP32 GND · C3 G · Pico GND (pin 38)
+//   VCC → ESP32 3V3 · C3 3.3 · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   I/O → ESP32 D32 · C3 6 · Pico GP17 (pin 22) · S3 7
+//   GND → ESP32 GND · C3 G · Pico GND (pin 38) · S3 GND
 //   PN532 ve OLED aynı dört kabloya bağlanır; breadboard üstünde çoğalt. PN532 anahtarları I2C konumunda olmalı (1. ON, 2. OFF).
 //
 // KURULUM (bir kez, kod yazmadan):
@@ -42,7 +42,7 @@
 #include <MakerHex.h>
 
 #if defined(ESP8266)
-  #error "Bu örnek yalnız ESP32, ESP32-C3, Pico 2 W için."
+  #error "Bu örnek yalnız ESP32, ESP32-C3, Pico 2 W, ESP32-S3 için."
 #endif
 #if defined(CONFIG_IDF_TARGET_ESP32C3)
   #define PIR_PINI 3              // 3
@@ -58,6 +58,13 @@
   #define LAMBA_PINI 15           // GP15 (pin 20)
   #define FAN_PINI 16             // GP16 (pin 21)
   #define BUZZER_PINI 17          // GP17 (pin 22)
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
+  #define PIR_PINI 5              // 5
+  #define KAPI_PINI 17            // 17
+  #define DHT_PINI 4              // 4
+  #define LAMBA_PINI 15           // 15
+  #define FAN_PINI 6              // 6
+  #define BUZZER_PINI 7           // 7
 #else                            // ESP32 (WROOM)
   #define PIR_PINI 27             // D27
   #define KAPI_PINI 33            // D33

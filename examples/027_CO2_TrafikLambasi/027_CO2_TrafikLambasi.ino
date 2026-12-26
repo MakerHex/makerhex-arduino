@@ -3,19 +3,19 @@
 // Ek kütüphane: "SparkFun SCD30 Arduino Library"
 //
 // Bağlantı (SCD30):
-//   VIN → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
-//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7)
-//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6)
+//   VIN → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
+//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7) · S3 9
+//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6) · S3 8
 // Bağlantı (LED'ler):
-//   Yeşil → ESP32 D25 · C3 5 · ESP8266 D6 · Pico GP16 (pin 21)
-//   Sarı → ESP32 D26 · C3 7 · ESP8266 D0 · Pico GP15 (pin 20)
-//   Kırmızı → ESP32 D27 · C3 3 · ESP8266 D5 · Pico GP14 (pin 19)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
+//   Yeşil → ESP32 D25 · C3 5 · ESP8266 D6 · Pico GP16 (pin 21) · S3 6
+//   Sarı → ESP32 D26 · C3 7 · ESP8266 D0 · Pico GP15 (pin 20) · S3 15
+//   Kırmızı → ESP32 D27 · C3 3 · ESP8266 D5 · Pico GP14 (pin 19) · S3 5
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 // Bağlantı (Buzzer):
-//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36)
-//   I/O → ESP32 D32 · C3 6 · ESP8266 D8 · Pico GP17 (pin 22)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
+//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   I/O → ESP32 D32 · C3 6 · ESP8266 D8 · Pico GP17 (pin 22) · S3 7
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 //   LED'lerin uzun bacağı karttaki pine, kısa bacağı 220 Ω dirençle GND'ye. Hazır trafik lambası modülünde direnç vardır.
 //
 // KURULUM (bir kez, kod yazmadan):
@@ -44,6 +44,11 @@
   #define SARI_PINI 15            // GP15 (pin 20)
   #define KIRMIZI_PINI 14         // GP14 (pin 19)
   #define BUZZER_PINI 17          // GP17 (pin 22)
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
+  #define YESIL_PINI 6            // 6
+  #define SARI_PINI 15            // 15
+  #define KIRMIZI_PINI 5          // 5
+  #define BUZZER_PINI 7           // 7
 #else                            // ESP32 (WROOM)
   #define YESIL_PINI 25           // D25
   #define SARI_PINI 26            // D26

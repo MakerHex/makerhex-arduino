@@ -3,19 +3,19 @@
 // Ek kütüphane: "DHT sensor library" + "Adafruit Unified Sensor" + "BH1750" + "Adafruit SSD1306" + "Adafruit GFX Library"
 //
 // Bağlantı (AM2301):
-//   Kırmızı (VCC) → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36)
-//   Sarı (DATA) → ESP32 D4 · C3 4 · ESP8266 D5 · Pico GP14 (pin 19)
-//   Siyah (GND) → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
+//   Kırmızı (VCC) → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   Sarı (DATA) → ESP32 D4 · C3 4 · ESP8266 D5 · Pico GP14 (pin 19) · S3 4
+//   Siyah (GND) → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 // Bağlantı (BH1750):
-//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
-//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7)
-//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6)
+//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
+//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7) · S3 9
+//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6) · S3 8
 // Bağlantı (OLED):
-//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
-//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7)
-//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6)
+//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
+//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7) · S3 9
+//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6) · S3 8
 //   BH1750 ile OLED aynı SDA/SCL hattına bağlanır; breadboard üstünde çoğalt.
 //
 // KURULUM (bir kez, kod yazmadan):
@@ -35,6 +35,8 @@
   #define DHT_PINI 4              // 4
 #elif defined(ARDUINO_ARCH_RP2040)
   #define DHT_PINI 14             // GP14 (pin 19)
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
+  #define DHT_PINI 4              // 4
 #else                            // ESP32 (WROOM)
   #define DHT_PINI 4              // D4
 #endif

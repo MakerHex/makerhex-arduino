@@ -4,23 +4,23 @@
 // Bu bir eğitim maketidir; gerçek bir kapıyı korumak için kullanma.
 //
 // Bağlantı (PN532):
-//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
-//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6)
-//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7)
+//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
+//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6) · S3 8
+//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7) · S3 9
 // Bağlantı (OLED):
-//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
-//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7)
-//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6)
+//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
+//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7) · S3 9
+//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6) · S3 8
 // Bağlantı (Röle):
-//   VCC → ESP32 VIN · C3 5V · ESP8266 VIN · Pico VBUS (pin 40)
-//   IN → ESP32 D26 · C3 7 · ESP8266 D0 · Pico GP15 (pin 20)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
+//   VCC → ESP32 VIN · C3 5V · ESP8266 VIN · Pico VBUS (pin 40) · S3 5V
+//   IN → ESP32 D26 · C3 7 · ESP8266 D0 · Pico GP15 (pin 20) · S3 15
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 // Bağlantı (Buzzer):
-//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36)
-//   I/O → ESP32 D32 · C3 6 · ESP8266 D8 · Pico GP17 (pin 22)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
+//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   I/O → ESP32 D32 · C3 6 · ESP8266 D8 · Pico GP17 (pin 22) · S3 7
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 //   PN532 ile OLED aynı SDA/SCL hattına bağlanır; breadboard üstünde çoğalt.
 //
 // KURULUM (bir kez, kod yazmadan):
@@ -43,6 +43,9 @@
 #elif defined(ARDUINO_ARCH_RP2040)
   #define KILIT_PINI 15           // GP15 (pin 20)
   #define BUZZER_PINI 17          // GP17 (pin 22)
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
+  #define KILIT_PINI 15           // 15
+  #define BUZZER_PINI 7           // 7
 #else                            // ESP32 (WROOM)
   #define KILIT_PINI 26           // D26
   #define BUZZER_PINI 32          // D32

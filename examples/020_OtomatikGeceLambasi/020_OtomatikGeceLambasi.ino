@@ -3,18 +3,18 @@
 // Ek kütüphane: "BH1750" (Christopher Laws)
 //
 // Bağlantı (BH1750):
-//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
-//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7)
-//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6)
+//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
+//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7) · S3 9
+//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6) · S3 8
 // Bağlantı (PIR):
-//   VCC → ESP32 VIN · C3 5V · ESP8266 VIN · Pico VBUS (pin 40)
-//   OUT → ESP32 D27 · C3 3 · ESP8266 D5 · Pico GP14 (pin 19)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
+//   VCC → ESP32 VIN · C3 5V · ESP8266 VIN · Pico VBUS (pin 40) · S3 5V
+//   OUT → ESP32 D27 · C3 3 · ESP8266 D5 · Pico GP14 (pin 19) · S3 5
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 // Bağlantı (Röle):
-//   VCC → ESP32 VIN · C3 5V · ESP8266 VIN · Pico VBUS (pin 40)
-//   IN → ESP32 D26 · C3 7 · ESP8266 D0 · Pico GP15 (pin 20)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
+//   VCC → ESP32 VIN · C3 5V · ESP8266 VIN · Pico VBUS (pin 40) · S3 5V
+//   IN → ESP32 D26 · C3 7 · ESP8266 D0 · Pico GP15 (pin 20) · S3 15
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 //   GND ve 5 V hatlarını bir breadboard üstünde çoğaltabilirsin.
 //
 // KURULUM (bir kez, kod yazmadan):
@@ -37,6 +37,9 @@
 #elif defined(ARDUINO_ARCH_RP2040)
   #define PIR_PINI 14             // GP14 (pin 19)
   #define ROLE_PINI 15            // GP15 (pin 20)
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
+  #define PIR_PINI 5              // 5
+  #define ROLE_PINI 15            // 15
 #else                            // ESP32 (WROOM)
   #define PIR_PINI 27             // D27
   #define ROLE_PINI 26            // D26

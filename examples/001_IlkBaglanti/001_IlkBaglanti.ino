@@ -21,6 +21,9 @@
 #elif defined(ARDUINO_ARCH_RP2040)
   const uint8_t LED_PINI = LED_BUILTIN;             // Pico 2 W üstündeki LED
   const MakerHexRelay LED_YONU = MH_ACTIVE_HIGH;
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
+  const uint8_t LED_PINI = LED_BUILTIN;             // ESP32-S3 DevKitC: renkli LED (GPIO 48), beyaz yanar
+  const MakerHexRelay LED_YONU = MH_ACTIVE_HIGH;
 #else
   const uint8_t LED_PINI = 2;                       // Çoğu ESP32 kartında dahili LED
   const MakerHexRelay LED_YONU = MH_ACTIVE_HIGH;

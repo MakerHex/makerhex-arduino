@@ -3,13 +3,13 @@
 // Pompa açılışta ve bağlantı koptuğunda kapanır.
 //
 // Bağlantı (Toprak nem sensörü):
-//   AOUT → ESP32 D34 · C3 1 · ESP8266 A0 · Pico GP26 (pin 31)
-//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
+//   AOUT → ESP32 D34 · C3 1 · ESP8266 A0 · Pico GP26 (pin 31) · S3 1
+//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 // Bağlantı (Röle):
-//   VCC → ESP32 VIN · C3 5V · ESP8266 VIN · Pico VBUS (pin 40)
-//   IN → ESP32 D26 · C3 7 · ESP8266 D0 · Pico GP15 (pin 20)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
+//   VCC → ESP32 VIN · C3 5V · ESP8266 VIN · Pico VBUS (pin 40) · S3 5V
+//   IN → ESP32 D26 · C3 7 · ESP8266 D0 · Pico GP15 (pin 20) · S3 15
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 //   Pompa kendi 5 V adaptöründen beslenir: adaptörün + ucu rölenin COM'una, pompanın + ucu NO'ya, adaptörün − ucu doğrudan pompaya.
 //
 // KURULUM (bir kez, kod yazmadan):
@@ -32,6 +32,9 @@
 #elif defined(ARDUINO_ARCH_RP2040)
   #define SENSOR_PINI 26          // GP26 (pin 31)
   #define POMPA_PINI 15           // GP15 (pin 20)
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
+  #define SENSOR_PINI 1           // 1
+  #define POMPA_PINI 15           // 15
 #else                            // ESP32 (WROOM)
   #define SENSOR_PINI 34          // D34
   #define POMPA_PINI 26           // D26

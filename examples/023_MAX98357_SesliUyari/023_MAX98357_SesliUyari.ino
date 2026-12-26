@@ -2,11 +2,11 @@
 // MAX98357 I2S amplifikatörle zil, alarm ve melodi. Yalnız ESP32 ve ESP32-C3.
 //
 // Bağlantı (MAX98357):
-//   VIN → ESP32 VIN · C3 5V
-//   GND → ESP32 GND · C3 G
-//   BCLK → ESP32 D14 · C3 0
-//   LRC → ESP32 D13 · C3 21
-//   DIN → ESP32 D32 · C3 6
+//   VIN → ESP32 VIN · C3 5V · S3 5V
+//   GND → ESP32 GND · C3 G · S3 GND
+//   BCLK → ESP32 D14 · C3 0 · S3 39
+//   LRC → ESP32 D13 · C3 21 · S3 40
+//   DIN → ESP32 D32 · C3 6 · S3 7
 //   Hoparlörü MAX98357'nin + ve − vidalı uçlarına bağla.
 //
 // KURULUM (bir kez, kod yazmadan):
@@ -21,12 +21,16 @@
 #include <MakerHex.h>
 
 #if defined(ESP8266) || defined(ARDUINO_ARCH_RP2040)
-  #error "Bu örnek yalnız ESP32, ESP32-C3 için."
+  #error "Bu örnek yalnız ESP32, ESP32-C3, ESP32-S3 için."
 #endif
 #if defined(CONFIG_IDF_TARGET_ESP32C3)
   #define SES_BCLK 0              // 0
   #define SES_LRC 21              // 21
   #define SES_DIN 6               // 6
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
+  #define SES_BCLK 39             // 39
+  #define SES_LRC 40              // 40
+  #define SES_DIN 7               // 7
 #else                            // ESP32 (WROOM)
   #define SES_BCLK 14             // D14
   #define SES_LRC 13              // D13

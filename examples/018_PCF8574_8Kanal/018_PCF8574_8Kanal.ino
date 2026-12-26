@@ -3,10 +3,10 @@
 // Ek kütüphane gerekmez.
 //
 // Bağlantı (PCF8574):
-//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
-//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6)
-//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7)
+//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
+//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6) · S3 8
+//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7) · S3 9
 //   LED'ler P0–P3'e bağlanır: LED'in uzun bacağı 220 Ω dirençle 3V3'e, kısa bacağı P0'a (P1, P2, P3). PCF8574 akımı çekerek yakar; pin LOW olunca LED yanar.
 //
 // KURULUM (bir kez, kod yazmadan):

@@ -2,12 +2,12 @@
 // INMP441 I2S mikrofonla ses seviyesi (dB). Yalnız ESP32 ve ESP32-C3.
 //
 // Bağlantı (INMP441):
-//   VDD → ESP32 3V3 · C3 3.3
-//   GND → ESP32 GND · C3 G
-//   L/R → ESP32 GND · C3 G
-//   SCK → ESP32 D14 · C3 0
-//   WS → ESP32 D13 · C3 21
-//   SD → ESP32 D35 · C3 20
+//   VDD → ESP32 3V3 · C3 3.3 · S3 3V3
+//   GND → ESP32 GND · C3 G · S3 GND
+//   L/R → ESP32 GND · C3 G · S3 GND
+//   SCK → ESP32 D14 · C3 0 · S3 39
+//   WS → ESP32 D13 · C3 21 · S3 40
+//   SD → ESP32 D35 · C3 20 · S3 41
 //   L/R pini GND'ye bağlanır (sol kanal). Boş bırakırsan ses gelmez.
 //
 // KURULUM (bir kez, kod yazmadan):
@@ -25,6 +25,10 @@
   #define MIK_SCK 0               // 0
   #define MIK_WS 21               // 21
   #define MIK_SD 20               // 20
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
+  #define MIK_SCK 39              // 39
+  #define MIK_WS 40               // 40
+  #define MIK_SD 41               // 41
 #else                            // ESP32 (WROOM)
   #define MIK_SCK 14              // D14
   #define MIK_WS 13               // D13

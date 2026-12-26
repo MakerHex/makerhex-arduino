@@ -2,9 +2,9 @@
 // Butona her basış sayılır ve panele hemen gönderilir.
 //
 // Bağlantı (Buton modülü):
-//   S (sinyal) → ESP32 D27 · C3 3 · ESP8266 D5 · Pico GP14 (pin 19)
-//   VCC (+) → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36)
-//   GND (−) → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
+//   S (sinyal) → ESP32 D27 · C3 3 · ESP8266 D5 · Pico GP14 (pin 19) · S3 5
+//   VCC (+) → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   GND (−) → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 //   Modül yerine düz bir düğme de olur: bir bacağı sinyal pinine, diğeri GND'ye. VCC gerekmez.
 //
 // KURULUM (bir kez, kod yazmadan):
@@ -24,6 +24,8 @@
   #define BUTON_PINI 3            // 3
 #elif defined(ARDUINO_ARCH_RP2040)
   #define BUTON_PINI 14           // GP14 (pin 19)
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
+  #define BUTON_PINI 5            // 5
 #else                            // ESP32 (WROOM)
   #define BUTON_PINI 27           // D27
 #endif

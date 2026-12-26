@@ -2,9 +2,9 @@
 // Kapasitif toprak nem sensörü (v1.2) ile nem yüzdesi.
 //
 // Bağlantı (Toprak nem sensörü v1.2):
-//   AOUT → ESP32 D34 · C3 1 · ESP8266 A0 · Pico GP26 (pin 31)
-//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
+//   AOUT → ESP32 D34 · C3 1 · ESP8266 A0 · Pico GP26 (pin 31) · S3 1
+//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 //   Sensörü yalnız çizgiye kadar toprağa göm; üstteki elektronik kısım ıslanmamalı.
 //
 // KURULUM (bir kez, kod yazmadan):
@@ -24,6 +24,8 @@
   #define SENSOR_PINI 1           // 1
 #elif defined(ARDUINO_ARCH_RP2040)
   #define SENSOR_PINI 26          // GP26 (pin 31)
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
+  #define SENSOR_PINI 1           // 1
 #else                            // ESP32 (WROOM)
   #define SENSOR_PINI 34          // D34
 #endif

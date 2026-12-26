@@ -3,10 +3,10 @@
 // Röleler açılışta ve bağlantı koptuğunda kapanır.
 //
 // Bağlantı (2'li röle modülü):
-//   VCC → ESP32 VIN · C3 5V · ESP8266 VIN · Pico VBUS (pin 40)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
-//   IN1 → ESP32 D26 · C3 7 · ESP8266 D0 · Pico GP15 (pin 20)
-//   IN2 → ESP32 D25 · C3 5 · ESP8266 D6 · Pico GP16 (pin 21)
+//   VCC → ESP32 VIN · C3 5V · ESP8266 VIN · Pico VBUS (pin 40) · S3 5V
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
+//   IN1 → ESP32 D26 · C3 7 · ESP8266 D0 · Pico GP15 (pin 20) · S3 15
+//   IN2 → ESP32 D25 · C3 5 · ESP8266 D6 · Pico GP16 (pin 21) · S3 6
 //   Her kanalın lambası kendi COM ve NO klemenslerine bağlanır (016 örneğindeki gibi).
 //
 // KURULUM (bir kez, kod yazmadan):
@@ -29,6 +29,9 @@
 #elif defined(ARDUINO_ARCH_RP2040)
   #define KANAL1_PINI 15          // GP15 (pin 20)
   #define KANAL2_PINI 16          // GP16 (pin 21)
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
+  #define KANAL1_PINI 15          // 15
+  #define KANAL2_PINI 6           // 6
 #else                            // ESP32 (WROOM)
   #define KANAL1_PINI 26          // D26
   #define KANAL2_PINI 25          // D25

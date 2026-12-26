@@ -3,23 +3,23 @@
 // Ek kütüphane: "DHT sensor library" + "Adafruit Unified Sensor" + "BH1750" + "Adafruit SSD1306" + "Adafruit GFX Library"
 //
 // Bağlantı (AM2301):
-//   VCC → ESP32 3V3 · C3 3.3 · Pico 3V3(OUT) (pin 36)
-//   DATA → ESP32 D4 · C3 4 · Pico GP14 (pin 19)
-//   GND → ESP32 GND · C3 G · Pico GND (pin 38)
+//   VCC → ESP32 3V3 · C3 3.3 · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   DATA → ESP32 D4 · C3 4 · Pico GP14 (pin 19) · S3 4
+//   GND → ESP32 GND · C3 G · Pico GND (pin 38) · S3 GND
 // Bağlantı (Toprak sensörü):
-//   AOUT → ESP32 D34 · C3 1 · Pico GP26 (pin 31)
-//   VCC → ESP32 3V3 · C3 3.3 · Pico 3V3(OUT) (pin 36)
-//   GND → ESP32 GND · C3 G · Pico GND (pin 38)
+//   AOUT → ESP32 D34 · C3 1 · Pico GP26 (pin 31) · S3 1
+//   VCC → ESP32 3V3 · C3 3.3 · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   GND → ESP32 GND · C3 G · Pico GND (pin 38) · S3 GND
 // Bağlantı (BH1750 + OLED):
-//   VCC → ESP32 3V3 · C3 3.3 · Pico 3V3(OUT) (pin 36)
-//   GND → ESP32 GND · C3 G · Pico GND (pin 38)
-//   SCL → ESP32 D22 · C3 9 · Pico GP5 (pin 7)
-//   SDA → ESP32 D21 · C3 8 · Pico GP4 (pin 6)
+//   VCC → ESP32 3V3 · C3 3.3 · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   GND → ESP32 GND · C3 G · Pico GND (pin 38) · S3 GND
+//   SCL → ESP32 D22 · C3 9 · Pico GP5 (pin 7) · S3 9
+//   SDA → ESP32 D21 · C3 8 · Pico GP4 (pin 6) · S3 8
 // Bağlantı (2'li röle):
-//   VCC → ESP32 VIN · C3 5V · Pico VBUS (pin 40)
-//   GND → ESP32 GND · C3 G · Pico GND (pin 38)
-//   IN1 (fan) → ESP32 D26 · C3 7 · Pico GP15 (pin 20)
-//   IN2 (ışık) → ESP32 D25 · C3 5 · Pico GP16 (pin 21)
+//   VCC → ESP32 VIN · C3 5V · Pico VBUS (pin 40) · S3 5V
+//   GND → ESP32 GND · C3 G · Pico GND (pin 38) · S3 GND
+//   IN1 (fan) → ESP32 D26 · C3 7 · Pico GP15 (pin 20) · S3 15
+//   IN2 (ışık) → ESP32 D25 · C3 5 · Pico GP16 (pin 21) · S3 6
 //   BH1750 ve OLED aynı dört kabloya (VCC, GND, SCL, SDA) bağlanır; breadboard üstünde çoğalt.
 //
 // KURULUM (bir kez, kod yazmadan):
@@ -34,7 +34,7 @@
 #include <MakerHex.h>
 
 #if defined(ESP8266)
-  #error "Bu örnek yalnız ESP32, ESP32-C3, Pico 2 W için."
+  #error "Bu örnek yalnız ESP32, ESP32-C3, Pico 2 W, ESP32-S3 için."
 #endif
 #if defined(CONFIG_IDF_TARGET_ESP32C3)
   #define DHT_PINI 4              // 4
@@ -46,6 +46,11 @@
   #define TOPRAK_PINI 26          // GP26 (pin 31)
   #define FAN_PINI 15             // GP15 (pin 20)
   #define ISIK_PINI 16            // GP16 (pin 21)
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
+  #define DHT_PINI 4              // 4
+  #define TOPRAK_PINI 1           // 1
+  #define FAN_PINI 15             // 15
+  #define ISIK_PINI 6             // 6
 #else                            // ESP32 (WROOM)
   #define DHT_PINI 4              // D4
   #define TOPRAK_PINI 34          // D34

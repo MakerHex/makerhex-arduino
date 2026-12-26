@@ -3,13 +3,13 @@
 // Ek kütüphane: "DHT sensor library" (Adafruit) + "Adafruit Unified Sensor"
 //
 // Bağlantı (DHT11):
-//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36)
-//   DATA → ESP32 D4 · C3 4 · ESP8266 D2 · Pico GP4 (pin 6)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
+//   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
+//   DATA → ESP32 D4 · C3 4 · ESP8266 D2 · Pico GP4 (pin 6) · S3 4
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 // Bağlantı (Röle):
-//   VCC → ESP32 VIN · C3 5V · ESP8266 VIN · Pico VBUS (pin 40)
-//   IN → ESP32 D26 · C3 7 · ESP8266 D0 · Pico GP15 (pin 20)
-//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38)
+//   VCC → ESP32 VIN · C3 5V · ESP8266 VIN · Pico VBUS (pin 40) · S3 5V
+//   IN → ESP32 D26 · C3 7 · ESP8266 D0 · Pico GP15 (pin 20) · S3 15
+//   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 //   Eğitimde ısıtıcı yerine 12 V bir lamba kullan: lamba yanınca "ısıtıcı çalışıyor" demektir.
 //
 // KURULUM (bir kez, kod yazmadan):
@@ -32,6 +32,9 @@
 #elif defined(ARDUINO_ARCH_RP2040)
   #define DHT_PINI 4              // GP4 (pin 6)
   #define ROLE_PINI 15            // GP15 (pin 20)
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
+  #define DHT_PINI 4              // 4
+  #define ROLE_PINI 15            // 15
 #else                            // ESP32 (WROOM)
   #define DHT_PINI 4              // D4
   #define ROLE_PINI 26            // D26
