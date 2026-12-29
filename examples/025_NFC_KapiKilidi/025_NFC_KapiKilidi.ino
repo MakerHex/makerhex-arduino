@@ -6,16 +6,16 @@
 // Bağlantı (PN532):
 //   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
 //   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
-//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6) · S3 8
-//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7) · S3 9
+//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6) · S3 5
+//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7) · S3 6
 // Bağlantı (OLED):
 //   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
 //   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
-//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7) · S3 9
-//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6) · S3 8
+//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7) · S3 6
+//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6) · S3 5
 // Bağlantı (Röle):
 //   VCC → ESP32 VIN · C3 5V · ESP8266 VIN · Pico VBUS (pin 40) · S3 5V
-//   IN → ESP32 D26 · C3 7 · ESP8266 D0 · Pico GP15 (pin 20) · S3 15
+//   IN → ESP32 D26 · C3 7 · ESP8266 D0 · Pico GP15 (pin 20) · S3 10
 //   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 // Bağlantı (Buzzer):
 //   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
@@ -44,7 +44,7 @@
   #define KILIT_PINI 15           // GP15 (pin 20)
   #define BUZZER_PINI 17          // GP17 (pin 22)
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)
-  #define KILIT_PINI 15           // 15
+  #define KILIT_PINI 10           // 10
   #define BUZZER_PINI 7           // 7
 #else                            // ESP32 (WROOM)
   #define KILIT_PINI 26           // D26
@@ -121,6 +121,9 @@ void setup() {
   pinMode(KILIT_PINI, OUTPUT);
   pinMode(BUZZER_PINI, OUTPUT);
   guvenliDurum();
+#if defined(CONFIG_IDF_TARGET_ESP32S3)
+  Wire.setPins(5, 6);                   // Zapikko taşıyıcı kart: sensör soketi SDA 5, SCL 6
+#endif
   Wire.begin();
   ekranHazir = ekran.begin(SSD1306_SWITCHCAPVCC, 0x3C);
   nfc.begin();

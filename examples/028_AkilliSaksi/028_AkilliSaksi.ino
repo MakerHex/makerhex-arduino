@@ -8,7 +8,7 @@
 //   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 // Bağlantı (Röle):
 //   VCC → ESP32 VIN · C3 5V · ESP8266 VIN · Pico VBUS (pin 40) · S3 5V
-//   IN → ESP32 D26 · C3 7 · ESP8266 D0 · Pico GP15 (pin 20) · S3 15
+//   IN → ESP32 D26 · C3 7 · ESP8266 D0 · Pico GP15 (pin 20) · S3 10
 //   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 //   Pompa kendi 5 V adaptöründen beslenir: adaptörün + ucu rölenin COM'una, pompanın + ucu NO'ya, adaptörün − ucu doğrudan pompaya.
 //
@@ -34,7 +34,7 @@
   #define POMPA_PINI 15           // GP15 (pin 20)
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)
   #define SENSOR_PINI 1           // 1
-  #define POMPA_PINI 15           // 15
+  #define POMPA_PINI 10           // 10
 #else                            // ESP32 (WROOM)
   #define SENSOR_PINI 34          // D34
   #define POMPA_PINI 26           // D26

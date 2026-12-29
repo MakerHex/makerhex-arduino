@@ -5,25 +5,25 @@
 //
 // Bağlantı (PIR):
 //   VCC → ESP32 VIN · C3 5V · Pico VBUS (pin 40) · S3 5V
-//   OUT → ESP32 D27 · C3 3 · Pico GP14 (pin 19) · S3 5
+//   OUT → ESP32 D27 · C3 3 · Pico GP14 (pin 19) · S3 9
 //   GND → ESP32 GND · C3 G · Pico GND (pin 38) · S3 GND
 // Bağlantı (Kapı anahtarı):
-//   Uç 1 → ESP32 D33 · C3 10 · Pico GP18 (pin 24) · S3 17
+//   Uç 1 → ESP32 D33 · C3 10 · Pico GP18 (pin 24) · S3 42
 //   Uç 2 → ESP32 GND · C3 G · Pico GND (pin 38) · S3 GND
 // Bağlantı (DHT11):
 //   VCC → ESP32 3V3 · C3 3.3 · Pico 3V3(OUT) (pin 36) · S3 3V3
-//   DATA → ESP32 D4 · C3 4 · Pico GP13 (pin 17) · S3 4
+//   DATA → ESP32 D4 · C3 4 · Pico GP13 (pin 17) · S3 2
 //   GND → ESP32 GND · C3 G · Pico GND (pin 38) · S3 GND
 // Bağlantı (PN532 + OLED):
 //   VCC → ESP32 3V3 · C3 3.3 · Pico 3V3(OUT) (pin 36) · S3 3V3
 //   GND → ESP32 GND · C3 G · Pico GND (pin 38) · S3 GND
-//   SDA → ESP32 D21 · C3 8 · Pico GP4 (pin 6) · S3 8
-//   SCL → ESP32 D22 · C3 9 · Pico GP5 (pin 7) · S3 9
+//   SDA → ESP32 D21 · C3 8 · Pico GP4 (pin 6) · S3 5
+//   SCL → ESP32 D22 · C3 9 · Pico GP5 (pin 7) · S3 6
 // Bağlantı (2'li röle):
 //   VCC → ESP32 VIN · C3 5V · Pico VBUS (pin 40) · S3 5V
 //   GND → ESP32 GND · C3 G · Pico GND (pin 38) · S3 GND
-//   IN1 (lamba) → ESP32 D26 · C3 7 · Pico GP15 (pin 20) · S3 15
-//   IN2 (fan) → ESP32 D25 · C3 5 · Pico GP16 (pin 21) · S3 6
+//   IN1 (lamba) → ESP32 D26 · C3 7 · Pico GP15 (pin 20) · S3 10
+//   IN2 (fan) → ESP32 D25 · C3 5 · Pico GP16 (pin 21) · S3 8
 // Bağlantı (Buzzer):
 //   VCC → ESP32 3V3 · C3 3.3 · Pico 3V3(OUT) (pin 36) · S3 3V3
 //   I/O → ESP32 D32 · C3 6 · Pico GP17 (pin 22) · S3 7
@@ -59,11 +59,11 @@
   #define FAN_PINI 16             // GP16 (pin 21)
   #define BUZZER_PINI 17          // GP17 (pin 22)
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)
-  #define PIR_PINI 5              // 5
-  #define KAPI_PINI 17            // 17
-  #define DHT_PINI 4              // 4
-  #define LAMBA_PINI 15           // 15
-  #define FAN_PINI 6              // 6
+  #define PIR_PINI 9              // 9
+  #define KAPI_PINI 42            // 42
+  #define DHT_PINI 2              // 2
+  #define LAMBA_PINI 10           // 10
+  #define FAN_PINI 8              // 8
   #define BUZZER_PINI 7           // 7
 #else                            // ESP32 (WROOM)
   #define PIR_PINI 27             // D27
@@ -165,6 +165,9 @@ void setup() {
   pinMode(LAMBA_PINI, OUTPUT); pinMode(FAN_PINI, OUTPUT); pinMode(BUZZER_PINI, OUTPUT);
   guvenliDurum();
   dht.begin();
+#if defined(CONFIG_IDF_TARGET_ESP32S3)
+  Wire.setPins(5, 6);                   // Zapikko taşıyıcı kart: sensör soketi SDA 5, SCL 6
+#endif
   Wire.begin();
   ekranVar = ekran.begin(SSD1306_SWITCHCAPVCC, 0x3C);
   nfc.begin();

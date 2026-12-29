@@ -2,7 +2,7 @@
 // Paneldeki kaydırıcı LED'in parlaklığını ayarlar (PWM).
 //
 // Bağlantı (LED modülü):
-//   S (sinyal) → ESP32 D25 · C3 5 · ESP8266 D6 · Pico GP16 (pin 21) · S3 6
+//   S (sinyal) → ESP32 D25 · C3 5 · ESP8266 D6 · Pico GP16 (pin 21) · S3 8
 //   VCC (+) → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
 //   GND (−) → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 //   Bazı LED modüllerinde yalnız S ve − vardır; o zaman VCC bağlanmaz.
@@ -25,7 +25,7 @@
 #elif defined(ARDUINO_ARCH_RP2040)
   #define LED_PINI 16             // GP16 (pin 21)
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)
-  #define LED_PINI 6              // 6
+  #define LED_PINI 8              // 8
 #else                            // ESP32 (WROOM)
   #define LED_PINI 25             // D25
 #endif

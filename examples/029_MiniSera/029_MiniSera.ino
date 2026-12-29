@@ -4,7 +4,7 @@
 //
 // Bağlantı (AM2301):
 //   VCC → ESP32 3V3 · C3 3.3 · Pico 3V3(OUT) (pin 36) · S3 3V3
-//   DATA → ESP32 D4 · C3 4 · Pico GP14 (pin 19) · S3 4
+//   DATA → ESP32 D4 · C3 4 · Pico GP14 (pin 19) · S3 2
 //   GND → ESP32 GND · C3 G · Pico GND (pin 38) · S3 GND
 // Bağlantı (Toprak sensörü):
 //   AOUT → ESP32 D34 · C3 1 · Pico GP26 (pin 31) · S3 1
@@ -13,13 +13,13 @@
 // Bağlantı (BH1750 + OLED):
 //   VCC → ESP32 3V3 · C3 3.3 · Pico 3V3(OUT) (pin 36) · S3 3V3
 //   GND → ESP32 GND · C3 G · Pico GND (pin 38) · S3 GND
-//   SCL → ESP32 D22 · C3 9 · Pico GP5 (pin 7) · S3 9
-//   SDA → ESP32 D21 · C3 8 · Pico GP4 (pin 6) · S3 8
+//   SCL → ESP32 D22 · C3 9 · Pico GP5 (pin 7) · S3 6
+//   SDA → ESP32 D21 · C3 8 · Pico GP4 (pin 6) · S3 5
 // Bağlantı (2'li röle):
 //   VCC → ESP32 VIN · C3 5V · Pico VBUS (pin 40) · S3 5V
 //   GND → ESP32 GND · C3 G · Pico GND (pin 38) · S3 GND
-//   IN1 (fan) → ESP32 D26 · C3 7 · Pico GP15 (pin 20) · S3 15
-//   IN2 (ışık) → ESP32 D25 · C3 5 · Pico GP16 (pin 21) · S3 6
+//   IN1 (fan) → ESP32 D26 · C3 7 · Pico GP15 (pin 20) · S3 10
+//   IN2 (ışık) → ESP32 D25 · C3 5 · Pico GP16 (pin 21) · S3 8
 //   BH1750 ve OLED aynı dört kabloya (VCC, GND, SCL, SDA) bağlanır; breadboard üstünde çoğalt.
 //
 // KURULUM (bir kez, kod yazmadan):
@@ -47,10 +47,10 @@
   #define FAN_PINI 15             // GP15 (pin 20)
   #define ISIK_PINI 16            // GP16 (pin 21)
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)
-  #define DHT_PINI 4              // 4
+  #define DHT_PINI 2              // 2
   #define TOPRAK_PINI 1           // 1
-  #define FAN_PINI 15             // 15
-  #define ISIK_PINI 6             // 6
+  #define FAN_PINI 10             // 10
+  #define ISIK_PINI 8             // 8
 #else                            // ESP32 (WROOM)
   #define DHT_PINI 4              // D4
   #define TOPRAK_PINI 34          // D34
@@ -115,6 +115,9 @@ void setup() {
   pinMode(FAN_PINI, OUTPUT); pinMode(ISIK_PINI, OUTPUT);
   guvenliDurum();
   dht.begin();
+#if defined(CONFIG_IDF_TARGET_ESP32S3)
+  Wire.setPins(5, 6);                   // Zapikko taşıyıcı kart: sensör soketi SDA 5, SCL 6
+#endif
   Wire.begin();
   isikVar = isikOlcer.begin();
   ekranVar = ekran.begin(SSD1306_SWITCHCAPVCC, 0x3C);

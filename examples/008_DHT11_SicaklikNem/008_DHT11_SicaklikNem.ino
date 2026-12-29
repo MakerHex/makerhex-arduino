@@ -1,5 +1,5 @@
 // MakerHex — 008: DHT11 / DHT22 ile sıcaklık ve nem
-// Bağlantı: DHT VCC → 3V3, DATA → GPIO 4 (ESP8266'da D2), GND → GND
+// Bağlantı: DHT VCC → 3V3, DATA → GPIO 4 (ESP8266'da D2, ESP32-S3'te 2), GND → GND
 //           (4 bacaklı çıplak sensörde DATA–VCC arasına 10 kΩ direnç)
 // Ek kütüphane: "DHT sensor library" (Adafruit) + "Adafruit Unified Sensor"
 //
@@ -14,7 +14,11 @@
 #include <MakerHex.h>
 #include <DHT.h>
 
-#define DHT_PINI 4
+#if defined(CONFIG_IDF_TARGET_ESP32S3)
+  #define DHT_PINI 2              // Zapikko taşıyıcı kartta 4 dokunma soketine ayrılmış
+#else
+  #define DHT_PINI 4
+#endif
 #define DHT_TURU DHT11            // DHT22 kullanıyorsan: DHT22
 
 MakerHex mh;

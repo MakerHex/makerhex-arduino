@@ -4,7 +4,7 @@
 //
 // Bağlantı (DS18B20 sondası):
 //   Kırmızı (VCC) → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
-//   Sarı (DATA) → ESP32 D33 · C3 10 · ESP8266 D7 · Pico GP18 (pin 24) · S3 17
+//   Sarı (DATA) → ESP32 D33 · C3 10 · ESP8266 D7 · Pico GP18 (pin 24) · S3 42
 //   Siyah (GND) → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 //   DATA ile VCC arasına 4,7 kΩ direnç şart. Sondanın küçük adaptör kartı varsa direnç zaten üzerindedir.
 //
@@ -26,7 +26,7 @@
 #elif defined(ARDUINO_ARCH_RP2040)
   #define SONDA_PINI 18           // GP18 (pin 24)
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)
-  #define SONDA_PINI 17           // 17
+  #define SONDA_PINI 42           // 42
 #else                            // ESP32 (WROOM)
   #define SONDA_PINI 33           // D33
 #endif

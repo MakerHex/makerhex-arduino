@@ -4,7 +4,7 @@
 //
 // Bağlantı (AM2301 (DHT21)):
 //   Kırmızı (VCC) → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
-//   Sarı (DATA) → ESP32 D4 · C3 4 · ESP8266 D2 · Pico GP4 (pin 6) · S3 4
+//   Sarı (DATA) → ESP32 D4 · C3 4 · ESP8266 D2 · Pico GP4 (pin 6) · S3 2
 //   Siyah (GND) → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 //   Kablo renkleri üreticiye göre değişebilir; sensörün etiketine bak.
 //
@@ -26,7 +26,7 @@
 #elif defined(ARDUINO_ARCH_RP2040)
   #define SENSOR_PINI 4           // GP4 (pin 6)
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)
-  #define SENSOR_PINI 4           // 4
+  #define SENSOR_PINI 2           // 2
 #else                            // ESP32 (WROOM)
   #define SENSOR_PINI 4           // D4
 #endif

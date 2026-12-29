@@ -3,7 +3,7 @@
 //
 // Bağlantı (PIR (HC-SR501)):
 //   VCC → ESP32 VIN · C3 5V · ESP8266 VIN · Pico VBUS (pin 40) · S3 5V
-//   OUT → ESP32 D27 · C3 3 · ESP8266 D5 · Pico GP14 (pin 19) · S3 5
+//   OUT → ESP32 D27 · C3 3 · ESP8266 D5 · Pico GP14 (pin 19) · S3 9
 //   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 //   HC-SR501 5 V ile çalışır, çıkışı 3,3 V'tur; kart için güvenlidir.
 //
@@ -25,7 +25,7 @@
 #elif defined(ARDUINO_ARCH_RP2040)
   #define PIR_PINI 14             // GP14 (pin 19)
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)
-  #define PIR_PINI 5              // 5
+  #define PIR_PINI 9              // 9
 #else                            // ESP32 (WROOM)
   #define PIR_PINI 27             // D27
 #endif

@@ -5,15 +5,15 @@
 // Bağlantı (BH1750):
 //   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
 //   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
-//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7) · S3 9
-//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6) · S3 8
+//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7) · S3 6
+//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6) · S3 5
 // Bağlantı (PIR):
 //   VCC → ESP32 VIN · C3 5V · ESP8266 VIN · Pico VBUS (pin 40) · S3 5V
-//   OUT → ESP32 D27 · C3 3 · ESP8266 D5 · Pico GP14 (pin 19) · S3 5
+//   OUT → ESP32 D27 · C3 3 · ESP8266 D5 · Pico GP14 (pin 19) · S3 9
 //   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 // Bağlantı (Röle):
 //   VCC → ESP32 VIN · C3 5V · ESP8266 VIN · Pico VBUS (pin 40) · S3 5V
-//   IN → ESP32 D26 · C3 7 · ESP8266 D0 · Pico GP15 (pin 20) · S3 15
+//   IN → ESP32 D26 · C3 7 · ESP8266 D0 · Pico GP15 (pin 20) · S3 10
 //   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 //   GND ve 5 V hatlarını bir breadboard üstünde çoğaltabilirsin.
 //
@@ -38,8 +38,8 @@
   #define PIR_PINI 14             // GP14 (pin 19)
   #define ROLE_PINI 15            // GP15 (pin 20)
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)
-  #define PIR_PINI 5              // 5
-  #define ROLE_PINI 15            // 15
+  #define PIR_PINI 9              // 9
+  #define ROLE_PINI 10            // 10
 #else                            // ESP32 (WROOM)
   #define PIR_PINI 27             // D27
   #define ROLE_PINI 26            // D26
@@ -83,6 +83,9 @@ void setup() {
   pinMode(ROLE_PINI, OUTPUT);
   pinMode(PIR_PINI, INPUT);
   guvenliDurum();
+#if defined(CONFIG_IDF_TARGET_ESP32S3)
+  Wire.setPins(5, 6);                   // Zapikko taşıyıcı kart: sensör soketi SDA 5, SCL 6
+#endif
   Wire.begin();
   sensorHazir = isikOlcer.begin();
   if (!sensorHazir) Serial.println("BH1750 bulunamadı: SDA, SCL ve 3V3 bağlantısını kontrol et.");

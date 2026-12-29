@@ -5,8 +5,8 @@
 // Bağlantı (PN532):
 //   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
 //   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
-//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6) · S3 8
-//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7) · S3 9
+//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6) · S3 5
+//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7) · S3 6
 //   PN532 kartındaki iki küçük anahtarı I2C konumuna getir: 1. anahtar ON (1), 2. anahtar OFF (0).
 //
 // KURULUM (bir kez, kod yazmadan):
@@ -67,6 +67,9 @@ void silKomut(const char* a, const char* m, float s) {
 
 void setup() {
   Serial.begin(115200);
+#if defined(CONFIG_IDF_TARGET_ESP32S3)
+  Wire.setPins(5, 6);                   // Zapikko taşıyıcı kart: sensör soketi SDA 5, SCL 6
+#endif
   Wire.begin();
   nfc.begin();
   okuyucuHazir = nfc.getFirmwareVersion() != 0;

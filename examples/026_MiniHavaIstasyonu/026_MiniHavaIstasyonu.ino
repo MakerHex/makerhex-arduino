@@ -4,18 +4,18 @@
 //
 // Bağlantı (AM2301):
 //   Kırmızı (VCC) → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
-//   Sarı (DATA) → ESP32 D4 · C3 4 · ESP8266 D5 · Pico GP14 (pin 19) · S3 4
+//   Sarı (DATA) → ESP32 D4 · C3 4 · ESP8266 D5 · Pico GP14 (pin 19) · S3 2
 //   Siyah (GND) → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
 // Bağlantı (BH1750):
 //   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
 //   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
-//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7) · S3 9
-//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6) · S3 8
+//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7) · S3 6
+//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6) · S3 5
 // Bağlantı (OLED):
 //   VCC → ESP32 3V3 · C3 3.3 · ESP8266 3V · Pico 3V3(OUT) (pin 36) · S3 3V3
 //   GND → ESP32 GND · C3 G · ESP8266 G · Pico GND (pin 38) · S3 GND
-//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7) · S3 9
-//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6) · S3 8
+//   SCL → ESP32 D22 · C3 9 · ESP8266 D1 · Pico GP5 (pin 7) · S3 6
+//   SDA → ESP32 D21 · C3 8 · ESP8266 D2 · Pico GP4 (pin 6) · S3 5
 //   BH1750 ile OLED aynı SDA/SCL hattına bağlanır; breadboard üstünde çoğalt.
 //
 // KURULUM (bir kez, kod yazmadan):
@@ -36,7 +36,7 @@
 #elif defined(ARDUINO_ARCH_RP2040)
   #define DHT_PINI 14             // GP14 (pin 19)
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)
-  #define DHT_PINI 4              // 4
+  #define DHT_PINI 2              // 2
 #else                            // ESP32 (WROOM)
   #define DHT_PINI 4              // D4
 #endif
@@ -76,6 +76,9 @@ void sifirlaKomut(const char* a, const char* m, float s) {
 void setup() {
   Serial.begin(115200);
   dht.begin();
+#if defined(CONFIG_IDF_TARGET_ESP32S3)
+  Wire.setPins(5, 6);                   // Zapikko taşıyıcı kart: sensör soketi SDA 5, SCL 6
+#endif
   Wire.begin();
   isikVar = isikOlcer.begin();
   ekranVar = ekran.begin(SSD1306_SWITCHCAPVCC, 0x3C);

@@ -4,9 +4,10 @@
 // Bağlantı (MAX98357):
 //   VIN → ESP32 VIN · C3 5V · S3 5V
 //   GND → ESP32 GND · C3 G · S3 GND
-//   BCLK → ESP32 D14 · C3 0 · S3 39
-//   LRC → ESP32 D13 · C3 21 · S3 40
-//   DIN → ESP32 D32 · C3 6 · S3 7
+//   BCLK → ESP32 D14 · C3 0 · S3 15
+//   LRC → ESP32 D13 · C3 21 · S3 16
+//   DIN → ESP32 D32 · C3 6 · S3 17
+//   SD → (yalnız S3, Zapikko taşıyıcı kart) 18
 //   Hoparlörü MAX98357'nin + ve − vidalı uçlarına bağla.
 //
 // KURULUM (bir kez, kod yazmadan):
@@ -28,9 +29,10 @@
   #define SES_LRC 21              // 21
   #define SES_DIN 6               // 6
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)
-  #define SES_BCLK 39             // 39
-  #define SES_LRC 40              // 40
-  #define SES_DIN 7               // 7
+  #define SES_BCLK 15             // 15
+  #define SES_LRC 16              // 16
+  #define SES_DIN 17              // 17
+  #define SES_SD 18               // amfi açık/kapalı; HIGH = açık
 #else                            // ESP32 (WROOM)
   #define SES_BCLK 14             // D14
   #define SES_LRC 13              // D13
@@ -74,6 +76,10 @@ void susturKomut(const char* a, const char* m, float s) { if (s == 1) { calan = 
 void sesKomut(const char* a, const char* m, float s)    { if (!isnan(s)) ses = constrain(s, 0, 100) / 100.0; }
 
 void setup() {
+#ifdef SES_SD
+  pinMode(SES_SD, OUTPUT);
+  digitalWrite(SES_SD, HIGH);           // Zapikko taşıyıcı kartta amfinin SD pini 18'e bağlı
+#endif
   Serial.begin(115200);
   hoparlor.setPins(SES_BCLK, SES_LRC, SES_DIN);
   if (!hoparlor.begin(I2S_MODE_STD, ORNEK_HIZI, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_MONO)) {
