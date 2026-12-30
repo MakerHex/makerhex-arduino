@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 0.3.4
+
+- Kaydırıcı ve sayı komutları: kart o değişkeni zaten gönderiyorsa panelden gelen yeni değer hemen geri bildirilir. Panel artık eski değere dönmüyor (ör. 022'de tema seçimi).
+- ESP32-S3 (deneme): örneklerin pin düzeni Zapikko taşıyıcı kart v2.3'e göre.
+
 ## 0.3.3
 
 - **Yeni: `mh.toggle(anahtar, etiket, işleyici, açıkYazısı, kapalıYazısı)`** panelde aç/kapa anahtarı. Konumunu göstermek için `mh.set(anahtar, durum)` yaz.

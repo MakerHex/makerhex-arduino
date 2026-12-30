@@ -860,6 +860,13 @@ void MakerHex::handleMessage(char* topic, uint8_t* payload, unsigned int length)
     }
   } else {
     log("Komut: %s = %s", in.key, start);
+    // Kaydırıcı ve sayı komutları: kart bu değeri zaten gönderiyorsa yeni değeri
+    // hemen bildir. Böylece panel eski değere geri dönmez. Programın kendi
+    // fonksiyonu değeri sınırlarsa (constrain) aşağıda mh.set ile düzeltebilir.
+    if (!isnan(number) && findSlot(in.key, false) >= 0) {
+      setNumber(in.key, number, (number == (double)(long)number) ? 0 : 2);
+      _sendRequested = true;
+    }
   }
 
   if (in.handler) in.handler(in.key, start, number);
